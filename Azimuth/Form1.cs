@@ -1259,31 +1259,32 @@ namespace Azimuth
                     // Get proper color for best contrast.
                     float backgroundbrightness = backgroundBrush.Color.GetBrightness();
                     Color fontColor = backgroundbrightness > 0.48 ? Color.Black : Color.White;
-                    using (SolidBrush textBrush = new SolidBrush(fontColor))
+                    if (m_ShowStats == 1)
                     {
-                        if (m_ShowStats == 1)
-                        {
-                            string mpr = sector.SectorCreationData.Manpower.ToString() + (isStartingSector ? " *" : "");
-                            g.DrawString(mpr,
-                                ft,
-                                textBrush,
-                                new PointF(leftSide, topSide));
+                        var settings = X3Galaxy.Instance.GalaxyCreationSettings;
+                        var data = sector.SectorCreationData;
+                        bool highManpower = data.Manpower >= settings.HighManpowerThreshold;
+                        bool highSupport = data.Support >= settings.HighSupportThreshold;
+                        string mpr = data.Manpower.ToString() + (isStartingSector ? " *" : "");
 
-                            g.DrawString(sector.SectorCreationData.Support.ToString(),
-                                ft,
-                                textBrush,
+                        using (SolidBrush textBrush = new SolidBrush(fontColor))
+                        using (Font boldFont = new Font(ft, FontStyle.Bold))
+                        {
+                            DrawMapStat(g, mpr, ft, boldFont, textBrush, highManpower,
+                                new PointF(leftSide, topSide));
+                            DrawMapStat(g, data.Support.ToString(), ft, boldFont, textBrush, highSupport,
                                 new PointF(leftSide, topSide + textHeight));
                         }
+                    }
 
-                        // Finder highlighting takes priority over Terran Memory.
-                        bool searchHighlightVisible = updateHitTestRegions && m_FindMatches.Contains(sector);
+                    // Finder highlighting takes priority over Terran Memory.
+                    bool searchHighlightVisible = updateHitTestRegions && m_FindMatches.Contains(sector);
 
-                        if (m_ShowTerran == 1 && sector.SectorCreationData.Terrans == 1 && !searchHighlightVisible)
+                    if (m_ShowTerran == 1 && sector.SectorCreationData.Terrans == 1 && !searchHighlightVisible)
+                    {
+                        using (Pen borderPen = new Pen(Color.White, 2))
                         {
-                            using (Pen borderPen = new Pen(Color.White, 2))
-                            {
-                                g.DrawRectangle(borderPen, leftSide - 2, topSide - 2, elementwidth + 4, elementheight + 4);
-                            }
+                            g.DrawRectangle(borderPen, leftSide - 2, topSide - 2, elementwidth + 4, elementheight + 4);
                         }
                     }
 
@@ -1294,6 +1295,21 @@ namespace Azimuth
             ft.Dispose();
         }
 
+
+        private static void DrawMapStat(Graphics g, string text, Font normalFont, Font boldFont,
+            Brush normalBrush, bool high, PointF position)
+        {
+            if (high)
+            {
+                // A small dark shadow keeps white values legible on light faction colors.
+                g.DrawString(text, boldFont, Brushes.Black, new PointF(position.X + 1, position.Y + 1));
+                g.DrawString(text, boldFont, Brushes.White, position);
+            }
+            else
+            {
+                g.DrawString(text, normalFont, normalBrush, position);
+            }
+        }
 
         private void btnRootFolder_Click(object sender, EventArgs e)
         {

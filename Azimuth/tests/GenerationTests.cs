@@ -221,11 +221,42 @@ namespace Azimuth
             }
         }
 
+        private static void HighStatThresholdTests()
+        {
+            var galaxy = X3Galaxy.Instance;
+            var previous = galaxy.GalaxyCreationSettings;
+            try
+            {
+                // Mode order: Saboteur, Normal, Extra Stats.
+                int[,] expected = { { 84, 10, 64 }, { 104, 12, 80 }, { 125, 15, 96 } };
+                for (int mode = 0; mode < 3; mode++)
+                {
+                    var settings = new GalaxySettings { SaboteurMode = mode == 0, ExtraSystemStats = mode == 2 };
+                    galaxy.GalaxyCreationSettings = settings;
+                    int[] thresholds = { settings.HighManpowerThreshold, settings.HighSupportThreshold, settings.HighResearchThreshold };
+                    Func<int, string>[] formatters = { X3Utils.GetFormattedMaxPopulation, X3Utils.GetFormattedStationSupport, X3Utils.GetFormattedResearchRate };
+                    for (int stat = 0; stat < thresholds.Length; stat++)
+                    {
+                        int threshold = thresholds[stat];
+                        Check(threshold == expected[mode, stat], "High-stat threshold: " + mode + "/" + stat);
+                        Check(formatters[stat](threshold - 1) == (threshold - 1).ToString(), "Below threshold is uncolored");
+                        Check(formatters[stat](threshold) == @"\033W" + threshold, "Threshold is inclusive");
+                        Check(formatters[stat](threshold + 1) == @"\033W" + (threshold + 1), "Above threshold is white");
+                    }
+                    string json = Newtonsoft.Json.JsonConvert.SerializeObject(settings);
+                    Check(!json.Contains("HighManpowerThreshold") && !json.Contains("HighSupportThreshold") &&
+                        !json.Contains("HighResearchThreshold") && !json.Contains("StatModifierFifths"), "Derived thresholds are not serialized");
+                }
+            }
+            finally { galaxy.GalaxyCreationSettings = previous; }
+        }
+
         public static int Main(string[] args)
         {
             // Load English strings from the built app directory when present.
             string strings = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Localizations.json");
             if (File.Exists(strings)) X3Galaxy.Instance.LocalizationDictionary = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(strings));
+            HighStatThresholdTests();
             AsteroidSelectionTests();
             bool matrix = args.Contains("--matrix");
             for (int trial = 0; trial < 10; trial++) Run(0, 0, 2, EGalaxyExpansion.Advanced, trial % 2 == 0, trial);

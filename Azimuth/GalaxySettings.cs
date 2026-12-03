@@ -61,6 +61,23 @@ namespace Azimuth
         public int[,] TerritorySeeds;
 
         public bool SaboteurMode;                   // ID 101, True when ID 101 is -1; mutually exclusive with ExtraSystemStats.
+
+        // Derived values only: internal properties are not persisted in GalaxySettings.json.
+        internal const int NormalManpowerMaximum = 130;
+        internal const int NormalSupportMaximum = 15;
+        internal const int NormalResearchMaximum = 100;
+        internal int StatModifierFifths => SaboteurMode ? 4 : ExtraSystemStats ? 6 : 5;
+        internal int HighManpowerThreshold => HighStatThreshold(NormalManpowerMaximum);
+        internal int HighSupportThreshold => HighStatThreshold(NormalSupportMaximum);
+        internal int HighResearchThreshold => HighStatThreshold(NormalResearchMaximum);
+
+        private int HighStatThreshold(int normalMaximum)
+        {
+            // At least 80% of the mode's theoretical maximum, rounded upward.
+            // All three normal maxima are multiples of five, so scaling is exact.
+            return (normalMaximum * StatModifierFifths * 4 + 24) / 25;
+        }
+
         public bool ClusteredXenons;                // ID 102
         public bool HollowedGalaxy;                 // ID 110 Not used in editor.
         public bool RandomDistribution;             // ID 111 Not used in editor.

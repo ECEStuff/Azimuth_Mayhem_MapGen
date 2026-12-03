@@ -40,7 +40,7 @@ namespace Azimuth
             Msg(X3Utils.Ui(isRegeneration ? "Generator.RegeneratingSectorStats" : "Generator.GeneratingNewAttributesForEachSector"));
 
             var settings = m_Galaxy.GalaxyCreationSettings;
-            int fifths = settings.SaboteurMode ? 4 : settings.ExtraSystemStats ? 6 : 5;
+            int fifths = settings.StatModifierFifths;
             
 
             //<t id="10000101">5</t>            // Dejure Owner:   20% chance galaxy wide and always in same race's system.  Some races up to 5% dejure, while others at 1%.  odd.
@@ -103,10 +103,10 @@ namespace Azimuth
                 if (i < endEight) data.Support = 8;
                 else if (i < endNine) data.Support = 9;
                 else if (i < endTen) data.Support = 10;
-                else if (i < endHigh) data.Support = m_Rand.Next(11, 16);
+                else if (i < endHigh) data.Support = m_Rand.Next(11, GalaxySettings.NormalSupportMaximum + 1);
                 else data.Support = 9;
-                data.Research = m_Rand.Next(40, 101);
-                data.Manpower = m_Rand.Next(60, 131);
+                data.Research = m_Rand.Next(40, GalaxySettings.NormalResearchMaximum + 1);
+                data.Manpower = m_Rand.Next(60, GalaxySettings.NormalManpowerMaximum + 1);
                 if (fifths != 5)
                 {
                     data.Research = ScaledStat(data.Research, fifths);
@@ -125,7 +125,7 @@ namespace Azimuth
                 {
                     var data = allSectors[i].SectorCreationData;
                     int adjusted = data.Support + step;
-                    if (adjusted < 11 || adjusted > 15) continue;
+                    if (adjusted < 11 || adjusted > GalaxySettings.NormalSupportMaximum) continue;
                     data.Support = adjusted;
                     difference -= step;
                 }

@@ -219,18 +219,24 @@ namespace Azimuth
             Message(X3Utils.Ui("Persist.AbnormalSignalsAvg"), (int)X3Galaxy.Instance.Sectors.Average(item => item.SectorCreationData.Xenons));
             Message(X3Utils.Ui("Persist.AbnormalSignalsAvgInXenonSpace"), (int)X3Galaxy.Instance.Sectors.Where(item => item.r == 6).Select(item => item.SectorCreationData.Xenons).DefaultIfEmpty().Average());
             Message(X3Utils.Ui("Persist.TerranMemoryCount", terrancount * 100 / secct), terrancount);
-            Message(X3Utils.Ui("Persist.ResearchMin"), X3Galaxy.Instance.Sectors.Min(item => item.SectorCreationData.Research));
-            Message(X3Utils.Ui("Persist.ResearchMax"), X3Galaxy.Instance.Sectors.Max(item => item.SectorCreationData.Research));
-            Message(X3Utils.Ui("Persist.ResearchAvg"), (int)X3Galaxy.Instance.Sectors.Average(item => item.SectorCreationData.Research));
-            Message(X3Utils.Ui("Persist.SupportMin"), X3Galaxy.Instance.Sectors.Min(item => item.SectorCreationData.Support));
-            Message(X3Utils.Ui("Persist.SupportAt"), X3Galaxy.Instance.Sectors.Count(item => item.SectorCreationData.Support == 12));
-            Message(X3Utils.Ui("Persist.SupportAtDetail"), X3Galaxy.Instance.Sectors.Count(item => item.SectorCreationData.Support == 13));
-            Message(X3Utils.Ui("Persist.SupportAbove"), X3Galaxy.Instance.Sectors.Count(item => item.SectorCreationData.Support > 13));
-            Message(X3Utils.Ui("Persist.SupportMax"), X3Galaxy.Instance.Sectors.Max(item => item.SectorCreationData.Support));
-            Message(X3Utils.Ui("Persist.SupportAvg") + ":  " + X3Galaxy.Instance.Sectors.Average(item => item.SectorCreationData.Support).ToString("0.00"));
-            Message(X3Utils.Ui("Persist.PopulationMin"), X3Galaxy.Instance.Sectors.Min(item => item.SectorCreationData.Manpower));
-            Message(X3Utils.Ui("Persist.PopulationMax"), X3Galaxy.Instance.Sectors.Max(item => item.SectorCreationData.Manpower));
-            Message(X3Utils.Ui("Persist.PopulationAvg"), (int)X3Galaxy.Instance.Sectors.Average(item => item.SectorCreationData.Manpower));
+            // Use the loaded galaxy's modifier, not the options for a future generation.
+            var statSettings = X3Galaxy.Instance.GalaxyCreationSettings;
+            var sectors = X3Galaxy.Instance.Sectors;
+            Message(X3Utils.Ui("Persist.ResearchMin"), sectors.Min(item => item.SectorCreationData.Research));
+            Message(X3Utils.Ui("Persist.ResearchMax"), sectors.Max(item => item.SectorCreationData.Research));
+            Message(X3Utils.Ui("Persist.ResearchAvg") + ":  " + sectors.Average(item => item.SectorCreationData.Research).ToString("0.00"));
+            Message(X3Utils.Ui("Persist.ResearchHigh", statSettings.HighResearchThreshold),
+                sectors.Count(item => item.SectorCreationData.Research >= statSettings.HighResearchThreshold));
+            Message(X3Utils.Ui("Persist.SupportMin"), sectors.Min(item => item.SectorCreationData.Support));
+            Message(X3Utils.Ui("Persist.SupportMax"), sectors.Max(item => item.SectorCreationData.Support));
+            Message(X3Utils.Ui("Persist.SupportAvg") + ":  " + sectors.Average(item => item.SectorCreationData.Support).ToString("0.00"));
+            Message(X3Utils.Ui("Persist.SupportHigh", statSettings.HighSupportThreshold),
+                sectors.Count(item => item.SectorCreationData.Support >= statSettings.HighSupportThreshold));
+            Message(X3Utils.Ui("Persist.PopulationMin"), sectors.Min(item => item.SectorCreationData.Manpower));
+            Message(X3Utils.Ui("Persist.PopulationMax"), sectors.Max(item => item.SectorCreationData.Manpower));
+            Message(X3Utils.Ui("Persist.PopulationAvg") + ":  " + sectors.Average(item => item.SectorCreationData.Manpower).ToString("0.00"));
+            Message(X3Utils.Ui("Persist.PopulationHigh", statSettings.HighManpowerThreshold),
+                sectors.Count(item => item.SectorCreationData.Manpower >= statSettings.HighManpowerThreshold));
             Message(X3Utils.Ui("Persist.CompanyCount", (ECompany)company), companycount);
             //Message($"{(ECompany)company} Companies not in their race Space (one found in {(ERace)kk})", companyinNonRaceSpace); 
 

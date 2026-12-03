@@ -491,35 +491,24 @@ namespace Azimuth
             else return @"\033B" + GetLocalizedText("{yes}");
         }
 
+        private static string FormatHighStat(int val, int threshold)
+        {
+            return val >= threshold ? @"\033W" + val : val.ToString();
+        }
+
         public static string GetFormattedMaxPopulation(int val)
         {
-
-            if (val > 95)
-            {
-                return @"\033W" + val;
-            }
-
-            else return val.ToString();
+            return FormatHighStat(val, X3Galaxy.Instance.GalaxyCreationSettings.HighManpowerThreshold);
         }
 
         public static string GetFormattedStationSupport(int val)
         {
-
-            if (val > 10)
-            {
-                return @"\033W" + val;
-            }
-
-            else return val.ToString();
+            return FormatHighStat(val, X3Galaxy.Instance.GalaxyCreationSettings.HighSupportThreshold);
         }
 
         public static string GetFormattedResearchRate(int val)
         {
-            if (val > 70)
-            {
-                return @"\033W" + val;
-            }
-            else return val.ToString();
+            return FormatHighStat(val, X3Galaxy.Instance.GalaxyCreationSettings.HighResearchThreshold);
         }
 
         /// <summary>
