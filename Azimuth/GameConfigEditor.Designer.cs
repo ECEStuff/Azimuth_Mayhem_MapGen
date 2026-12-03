@@ -5,16 +5,23 @@ namespace Azimuth
 {
     partial class GameConfigEditor
     {
-        private ConfigSettingsGrid grid;
+        private ConfigSettingsGrid mayhemGrid;
+        private ConfigSettingsGrid extensionsGrid;
+        private TabControl pages;
+        private TabPage mayhemPage;
+        private TabPage extensionsPage;
         private ToolStrip bar;
         private ToolStripComboBox sections;
         private ToolStripLabel filterLabel;
         private ToolStripTextBox search;
+        private ToolStripButton customizedFilter;
         private ToolStripButton loadPreset;
         private ToolStripButton savePreset;
         private ToolStripButton restoreSelected;
+        private ToolStripButton referenceButton;
         private ToolStripButton restoreFile;
         private ToolStripButton saveClose;
+        private ToolStripButton cancelClose;
         private Panel panel;
         private Label detailTitle;
         private Label detailMeta;
@@ -23,52 +30,69 @@ namespace Azimuth
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(GameConfigEditor));
-            this.grid = new Azimuth.ConfigSettingsGrid();
+            this.mayhemGrid = new Azimuth.ConfigSettingsGrid();
             this.ID = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Value = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Section = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Title = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Default = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Status = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.extensionsGrid = new Azimuth.ConfigSettingsGrid();
+            this.extID = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.extValue = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.extSection = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.extTitle = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.extDefault = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.extStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.pages = new System.Windows.Forms.TabControl();
+            this.mayhemPage = new System.Windows.Forms.TabPage();
+            this.extensionsPage = new System.Windows.Forms.TabPage();
             this.bar = new System.Windows.Forms.ToolStrip();
             this.sections = new System.Windows.Forms.ToolStripComboBox();
             this.filterLabel = new System.Windows.Forms.ToolStripLabel();
             this.search = new System.Windows.Forms.ToolStripTextBox();
+            this.customizedFilter = new System.Windows.Forms.ToolStripButton();
             this.loadPreset = new System.Windows.Forms.ToolStripButton();
             this.savePreset = new System.Windows.Forms.ToolStripButton();
             this.restoreSelected = new System.Windows.Forms.ToolStripButton();
+            this.referenceButton = new System.Windows.Forms.ToolStripButton();
             this.restoreFile = new System.Windows.Forms.ToolStripButton();
             this.saveClose = new System.Windows.Forms.ToolStripButton();
+            this.cancelClose = new System.Windows.Forms.ToolStripButton();
             this.panel = new System.Windows.Forms.Panel();
             this.details = new System.Windows.Forms.TextBox();
             this.detailMeta = new System.Windows.Forms.Label();
             this.detailTitle = new System.Windows.Forms.Label();
-            ((System.ComponentModel.ISupportInitialize)(this.grid)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mayhemGrid)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.extensionsGrid)).BeginInit();
+            this.pages.SuspendLayout();
+            this.mayhemPage.SuspendLayout();
+            this.extensionsPage.SuspendLayout();
             this.bar.SuspendLayout();
             this.panel.SuspendLayout();
             this.SuspendLayout();
             // 
-            // grid
+            // mayhemGrid
             // 
-            this.grid.AllowUserToAddRows = false;
-            this.grid.AllowUserToDeleteRows = false;
-            this.grid.AllowUserToResizeRows = false;
-            this.grid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.mayhemGrid.AllowUserToAddRows = false;
+            this.mayhemGrid.AllowUserToDeleteRows = false;
+            this.mayhemGrid.AllowUserToResizeRows = false;
+            this.mayhemGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.mayhemGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.Title,
             this.Value,
             this.Default,
             this.Section,
             this.Status,
             this.ID});
-            this.grid.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grid.Location = new System.Drawing.Point(0, 25);
-            this.grid.MultiSelect = false;
-            this.grid.Name = "grid";
-            this.grid.RowHeadersVisible = false;
-            this.grid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid.Size = new System.Drawing.Size(1100, 465);
-            this.grid.TabIndex = 0;
+            this.mayhemGrid.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.mayhemGrid.Location = new System.Drawing.Point(0, 0);
+            this.mayhemGrid.MultiSelect = false;
+            this.mayhemGrid.Name = "mayhemGrid";
+            this.mayhemGrid.RowHeadersVisible = false;
+            this.mayhemGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.mayhemGrid.Size = new System.Drawing.Size(1092, 439);
+            this.mayhemGrid.TabIndex = 0;
             // 
             // ID
             // 
@@ -117,17 +141,109 @@ namespace Azimuth
             this.Status.ReadOnly = true;
             this.Status.Width = 160;
             // 
+            // extensionsGrid
+            // 
+            this.extensionsGrid.AllowUserToAddRows = false;
+            this.extensionsGrid.AllowUserToDeleteRows = false;
+            this.extensionsGrid.AllowUserToResizeRows = false;
+            this.extensionsGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.extensionsGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.extTitle,
+            this.extValue,
+            this.extDefault,
+            this.extSection,
+            this.extStatus,
+            this.extID});
+            this.extensionsGrid.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.extensionsGrid.Location = new System.Drawing.Point(0, 0);
+            this.extensionsGrid.MultiSelect = false;
+            this.extensionsGrid.Name = "extensionsGrid";
+            this.extensionsGrid.RowHeadersVisible = false;
+            this.extensionsGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.extensionsGrid.Size = new System.Drawing.Size(1092, 439);
+            this.extensionsGrid.TabIndex = 0;
+            // 
+            // extID
+            // 
+            this.extID.HeaderText = "ID";
+            this.extID.Name = "extID";
+            this.extID.ReadOnly = true;
+            this.extID.Visible = false;
+            this.extID.Width = 65;
+            // 
+            // extValue
+            // 
+            this.extValue.HeaderText = "Current";
+            this.extValue.Name = "extValue";
+            this.extValue.MinimumWidth = 80;
+            this.extValue.Width = 80;
+            // 
+            // extSection
+            // 
+            this.extSection.HeaderText = "Section";
+            this.extSection.Name = "extSection";
+            this.extSection.MinimumWidth = 135;
+            this.extSection.ReadOnly = true;
+            this.extSection.Width = 145;
+            // 
+            // extTitle
+            // 
+            this.extTitle.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.extTitle.HeaderText = "Setting";
+            this.extTitle.Name = "extTitle";
+            this.extTitle.MinimumWidth = 250;
+            this.extTitle.ReadOnly = true;
+            // 
+            // extDefault
+            // 
+            this.extDefault.HeaderText = "Default";
+            this.extDefault.Name = "extDefault";
+            this.extDefault.MinimumWidth = 80;
+            this.extDefault.ReadOnly = true;
+            this.extDefault.Width = 80;
+            // 
+            // extStatus
+            // 
+            this.extStatus.HeaderText = "Status";
+            this.extStatus.Name = "extStatus";
+            this.extStatus.MinimumWidth = 150;
+            this.extStatus.ReadOnly = true;
+            this.extStatus.Width = 160;
+            // 
+            // pages
+            this.pages.Controls.Add(this.mayhemPage);
+            this.pages.Controls.Add(this.extensionsPage);
+            this.pages.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pages.Location = new System.Drawing.Point(0, 25);
+            this.pages.Name = "pages";
+            this.pages.SelectedIndex = 0;
+            this.pages.Size = new System.Drawing.Size(1100, 465);
+            this.pages.TabIndex = 0;
+            // mayhemPage
+            this.mayhemPage.Controls.Add(this.mayhemGrid);
+            this.mayhemPage.Name = "mayhemPage";
+            this.mayhemPage.Text = "Mayhem (9972)";
+            this.mayhemPage.UseVisualStyleBackColor = true;
+            // extensionsPage
+            this.extensionsPage.Controls.Add(this.extensionsGrid);
+            this.extensionsPage.Name = "extensionsPage";
+            this.extensionsPage.Text = "Extensions (9973)";
+            this.extensionsPage.UseVisualStyleBackColor = true;
             // bar
             // 
+            this.bar.CanOverflow = true;
             this.bar.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
             this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.sections,
             this.filterLabel,
             this.search,
+            this.customizedFilter,
             this.loadPreset,
             this.savePreset,
             this.restoreSelected,
+            this.referenceButton,
             this.restoreFile,
+            this.cancelClose,
             this.saveClose});
             this.bar.Location = new System.Drawing.Point(0, 0);
             this.bar.Name = "bar";
@@ -142,6 +258,7 @@ namespace Azimuth
             "All sections"});
             this.sections.Name = "sections";
             this.sections.Size = new System.Drawing.Size(180, 21);
+            this.sections.SelectedIndex = 0;
             // 
             // filterLabel
             // 
@@ -155,6 +272,13 @@ namespace Azimuth
             this.search.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.search.Name = "search";
             this.search.Size = new System.Drawing.Size(150, 25);
+            // 
+            // customizedFilter
+            // 
+            this.customizedFilter.CheckOnClick = true;
+            this.customizedFilter.Name = "customizedFilter";
+            this.customizedFilter.Size = new System.Drawing.Size(99, 22);
+            this.customizedFilter.Text = "Customized only";
             // 
             // loadPreset
             // 
@@ -172,13 +296,19 @@ namespace Azimuth
             // 
             this.restoreSelected.Name = "restoreSelected";
             this.restoreSelected.Size = new System.Drawing.Size(96, 22);
-            this.restoreSelected.Text = "Restore selected";
+            this.restoreSelected.Text = "Reset selected";
+            // 
+            // referenceButton
+            // 
+            this.referenceButton.Name = "referenceButton";
+            this.referenceButton.Size = new System.Drawing.Size(113, 22);
+            this.referenceButton.Text = "Reference defaults…";
             // 
             // restoreFile
             // 
             this.restoreFile.Name = "restoreFile";
             this.restoreFile.Size = new System.Drawing.Size(114, 22);
-            this.restoreFile.Text = "Restore file defaults";
+            this.restoreFile.Text = "Reset page to defaults";
             // 
             // saveClose
             // 
@@ -187,6 +317,13 @@ namespace Azimuth
             this.saveClose.Name = "saveClose";
             this.saveClose.Size = new System.Drawing.Size(88, 22);
             this.saveClose.Text = "Save and close";
+            // 
+            // cancelClose
+            // 
+            this.cancelClose.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.cancelClose.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
+            this.cancelClose.Name = "cancelClose";
+            this.cancelClose.Text = "Cancel";
             // 
             // panel
             // 
@@ -242,7 +379,7 @@ namespace Azimuth
             // GameConfigEditor
             // 
             this.ClientSize = new System.Drawing.Size(1100, 660);
-            this.Controls.Add(this.grid);
+            this.Controls.Add(this.pages);
             this.Controls.Add(this.panel);
             this.Controls.Add(this.bar);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
@@ -250,7 +387,11 @@ namespace Azimuth
             this.Name = "GameConfigEditor";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Azimuth configuration";
-            ((System.ComponentModel.ISupportInitialize)(this.grid)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.mayhemGrid)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.extensionsGrid)).EndInit();
+            this.mayhemPage.ResumeLayout(false);
+            this.extensionsPage.ResumeLayout(false);
+            this.pages.ResumeLayout(false);
             this.bar.ResumeLayout(false);
             this.bar.PerformLayout();
             this.panel.ResumeLayout(false);
@@ -266,5 +407,11 @@ namespace Azimuth
         private DataGridViewTextBoxColumn Section;
         private DataGridViewTextBoxColumn Status;
         private DataGridViewTextBoxColumn ID;
+        private DataGridViewTextBoxColumn extID;
+        private DataGridViewTextBoxColumn extValue;
+        private DataGridViewTextBoxColumn extSection;
+        private DataGridViewTextBoxColumn extTitle;
+        private DataGridViewTextBoxColumn extDefault;
+        private DataGridViewTextBoxColumn extStatus;
     }
 }

@@ -416,7 +416,7 @@ namespace Azimuth
             ToolStripItem[] toolbarItems =
             {
                 btnShowMap, btnShowTerran, btnShowSectorStats, btnShowSectorNames,
-                btnLaunchWeaponsEditor, btnConfig, edit9972, edit9973,
+                btnLaunchWeaponsEditor, btnConfig,
                 btnStartGame, txtFindSector, btnFindNext, btnExportPng
             };
 
@@ -1899,23 +1899,13 @@ namespace Azimuth
             return null;
         }
 
-        private void edit9972_Click(object sender, EventArgs e)
-        {
-            OpenConfigEditor("9972");
-        }
-
-        private void edit9973_Click(object sender, EventArgs e)
-        {
-            OpenConfigEditor("9973");
-        }
-
-        private void OpenConfigEditor(string page)
+        private void btnConfig_Click(object sender, EventArgs e)
         {
             string language = X3Utils.GetLocalizedText("language_id_file");
-            string path = Path.Combine(m_CurX3RootFolder, "addon", "t", page + "-L0" + language + ".xml");
+            string folder = Path.Combine(m_CurX3RootFolder, "addon", "t");
             try
             {
-                using (var editor = new GameConfigEditor(path, page))
+                using (var editor = new GameConfigEditor(folder, language))
                     editor.ShowDialog(this);
             }
             catch (Exception ex)

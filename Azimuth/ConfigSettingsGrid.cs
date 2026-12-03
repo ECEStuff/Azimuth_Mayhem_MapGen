@@ -17,22 +17,48 @@ namespace Azimuth
                 BeginInvoke(new MethodInvoker(ShowDesignRows));
         }
 
+        // The designer requires unique component names across both grids.
+        // Keep one logical column key for each setting field.
+        internal DataGridViewColumn GetSettingColumn(string key)
+        {
+            return Columns[Columns.Contains(key) ? key : "ext" + key];
+        }
+
+        internal static string GetSettingKey(DataGridViewColumn column)
+        {
+            return column.Name.StartsWith("ext", StringComparison.Ordinal)
+                ? column.Name.Substring(3) : column.Name;
+        }
+
+        internal static DataGridViewCell GetSettingCell(DataGridViewRow row, string key)
+        {
+            var grid = (ConfigSettingsGrid)row.DataGridView;
+            return row.Cells[grid.GetSettingColumn(key).Index];
+        }
+
         internal DataGridViewRow AddSettingRow(string id, string value, string section,
             string title, string defaultValue, string status = null)
         {
             var row = Rows[Rows.Add()];
-            row.Cells["ID"].Value = id;
-            row.Cells["Value"].Value = value;
-            row.Cells["Section"].Value = section;
-            row.Cells["Title"].Value = title;
-            row.Cells["Default"].Value = defaultValue;
-            row.Cells["Status"].Value = status;
+            GetSettingCell(row, "ID").Value = id;
+            GetSettingCell(row, "Value").Value = value;
+            GetSettingCell(row, "Section").Value = section;
+            GetSettingCell(row, "Title").Value = title;
+            GetSettingCell(row, "Default").Value = defaultValue;
+            GetSettingCell(row, "Status").Value = status;
             return row;
         }
 
         private void ShowDesignRows()
         {
             if (IsDisposed || Rows.Count != 0 || Columns.Count != 6) return;
+            if (Name == "extensionsGrid")
+            {
+                AddSettingRow("32", "1", "Notifications and UI", "Starting notification preferences", "1", "Default");
+                AddSettingRow("71", " L ", "Notifications and UI", "Fleet commander prefix", " L ", "Default");
+                AddSettingRow("125", "30", "Notifications and UI", "Autosave interval (minutes)", "30", "Default");
+                return;
+            }
             AddSettingRow("224", "2", "Combat", "Station attack behavior", "2", "Default");
             AddSettingRow("229", "1", "Combat", "Fighter combat maneuvers", "1", "Default");
             AddSettingRow("280", "10", "Combat", "Fighter turret firing delay (ms)", "10", "Default");

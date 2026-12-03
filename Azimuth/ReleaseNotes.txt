@@ -11,6 +11,12 @@ FIXES AND TECHNICAL CHANGES
   - Replaced fixed station support counters with mode-aware high-stat counters for all three attributes.
   - Standardized average stat precision to two decimal places.
 - Centralized sector stat limits, modifiers, and highlighting thresholds for improved consistency and maintainability.
+- Improved configuration editing.
+  - Resolve unambiguous installed XML defaults; allow a user-confirmed matching reference file.
+  - Fixed default recognition in descriptive comments and for the fleet commander prefix, preserving spaces; standardized the bundled Expanded default comments.
+  - Added full and customized-only preset export, explicit merge/reset import, and unmatched-ID reporting.
+  - Added a customized-only filter and automatic recovery backups before replacing configuration files.
+  - Combined 9972 and 9973 into a tabbed configuration editor with independent filters, cross-page presets, and coordinated saving with rollback on failure.
 
 Existing galaxies remain compatible. Galaxy generation and gameplay balance are unchanged.
 

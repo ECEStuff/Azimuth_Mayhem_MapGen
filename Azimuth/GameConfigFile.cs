@@ -90,7 +90,7 @@ namespace Azimuth
             return comment == null ? "" : comment.Value.Trim();
         }
 
-        public void Save(Dictionary<string, string> values)
+        private byte[] Render(Dictionary<string, string> values)
         {
             // Work backwards in the original UTF-8 text. Re-serializing the document would
             // also rewrite unrelated declarations, entity spellings and line endings.
@@ -98,8 +98,8 @@ namespace Azimuth
             foreach (var entry in Enumerable.Reverse(Entries))
             {
                 string value = values[Id(entry)];
-                if (value == entry.Value) continue;
                 Validate(entry, value);
+                if (value == entry.Value) continue;
                 var info = (IXmlLineInfo)entry;
                 int tag = lineStarts[info.LineNumber - 1] + info.LinePosition - 2;
                 int start = source.IndexOf('>', tag) + 1;
@@ -112,42 +112,130 @@ namespace Azimuth
                 output.Remove(start, end - start).Insert(start, escaped);
             }
 
-            string temp = Path.Combine(Path.GetDirectoryName(PathName), Guid.NewGuid().ToString("N") + ".tmp");
-            try
+            string rendered = output.ToString();
+            var parsed = XDocument.Parse(rendered, LoadOptions.PreserveWhitespace);
+            var page = parsed.Root.Elements("page").Single(p => (string)p.Attribute("id") == Page);
+            foreach (var t in page.Elements("t"))
             {
-                var rendered = output.ToString();
-                var parsed = XDocument.Parse(rendered, LoadOptions.PreserveWhitespace);
-                var page = parsed.Root.Elements("page").Single(p => (string)p.Attribute("id") == Page);
-                foreach (var t in page.Elements("t"))
-                {
-                    string expected;
-                    if (values.TryGetValue(Id(t), out expected) && t.Value != expected)
-                        throw new InvalidDataException(X3Utils.Ui("GameConfigFile.CouldNotVerifySetting.Message", Id(t)));
-                }
-                File.WriteAllText(temp, rendered, new UTF8Encoding(hasBom, true));
-                // Serialize comparison and replacement across Azimuth processes.
+                string expected;
+                if (values.TryGetValue(Id(t), out expected) && t.Value != expected)
+                    throw new InvalidDataException(X3Utils.Ui("GameConfigFile.CouldNotVerifySetting.Message", Id(t)));
+            }
+            byte[] body = Utf8.GetBytes(rendered);
+            return hasBom ? Encoding.UTF8.GetPreamble().Concat(body).ToArray() : body;
+        }
+
+        public void Save(Dictionary<string, string> values)
+        {
+            SaveAll(new[] { new KeyValuePair<GameConfigFile, Dictionary<string, string>>(this, values) });
+        }
+
+        // Validate and stage all files before replacing any. Backups remain available
+        // after both a successful commit and an attempted rollback.
+        internal static void SaveAll(IEnumerable<KeyValuePair<GameConfigFile, Dictionary<string, string>>> changes)
+        {
+            SaveAll(changes, (source, destination, backup) => File.Replace(source, destination, backup));
+        }
+
+        // Replacement delegate is also used by regression tests to simulate I/O failures.
+        internal static void SaveAll(IEnumerable<KeyValuePair<GameConfigFile, Dictionary<string, string>>> changes,
+            Action<string, string, string> replace)
+        {
+            var files = changes.ToList();
+            if (files.Count == 0) return;
+            if (files.Select(pair => Path.GetFullPath(pair.Key.PathName)).Distinct(StringComparer.OrdinalIgnoreCase).Count() != files.Count)
+                throw new InvalidDataException(X3Utils.Ui("Config.DuplicateSavePath"));
+            var rendered = files.ToDictionary(pair => pair.Key, pair => pair.Key.Render(pair.Value));
+            var temps = new Dictionary<GameConfigFile, string>();
+            var backups = new Dictionary<GameConfigFile, string>();
+            var guards = new List<FileStream>();
+            var attempted = new List<GameConfigFile>();
+            using (var gate = new System.Threading.Mutex(false, @"Local\AzimuthConfigWrite"))
+            {
                 bool ownsLock;
-                using (var gate = new System.Threading.Mutex(true, @"Local\AzimuthConfigWrite", out ownsLock))
+                try { ownsLock = gate.WaitOne(0); }
+                catch (System.Threading.AbandonedMutexException) { ownsLock = true; }
+                if (!ownsLock) throw new IOException(X3Utils.Ui("GameConfigFile.AnotherEditorIsSavingAConfigurationTry"));
+                try
                 {
-                    if (!ownsLock) throw new IOException(X3Utils.Ui("GameConfigFile.AnotherEditorIsSavingAConfigurationTry"));
-                    try
+                    foreach (var pair in files)
                     {
-                        using (var guard = new FileStream(PathName, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                        var file = pair.Key;
+                        string path = Path.GetFullPath(file.PathName);
+                        var guard = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                        guards.Add(guard);
                         using (var bytes = new MemoryStream())
                         {
                             guard.CopyTo(bytes);
-                            if (!original.SequenceEqual(bytes.ToArray()))
-                                throw new IOException(X3Utils.Ui("GameConfigFile.TheConfigurationChangedOnDiskReopenIt"));
-                            File.Replace(temp, PathName, null);
+                            if (!file.original.SequenceEqual(bytes.ToArray()))
+                                throw new IOException(path + ": " + X3Utils.Ui("GameConfigFile.TheConfigurationChangedOnDiskReopenIt"));
                         }
+                        string temp = Path.Combine(Path.GetDirectoryName(path), Guid.NewGuid().ToString("N") + ".tmp");
+                        temps.Add(file, temp);
+                        File.WriteAllBytes(temp, rendered[file]);
+                        backups.Add(file, path + "." + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)
+                            + "-" + Guid.NewGuid().ToString("N") + ".bak");
                     }
-                    finally { gate.ReleaseMutex(); }
+                    foreach (var pair in files)
+                    {
+                        var file = pair.Key;
+                        // A third-party rename can bypass a share-delete read handle.
+                        if (!file.original.SequenceEqual(File.ReadAllBytes(file.PathName)))
+                            throw new IOException(file.PathName + ": " + X3Utils.Ui("GameConfigFile.TheConfigurationChangedOnDiskReopenIt"));
+                        attempted.Add(file);
+                        replace(temps[file], file.PathName, backups[file]);
+                    }
+                }
+                catch (Exception failure)
+                {
+                    var recoveryErrors = new List<string>();
+                    foreach (var file in Enumerable.Reverse(attempted))
+                    {
+                        string backup = backups[file];
+                        string restore = null;
+                        try
+                        {
+                            // A failed replacement may have left the original intact.
+                            if (File.Exists(file.PathName) && file.original.SequenceEqual(File.ReadAllBytes(file.PathName))) continue;
+                            if (!File.Exists(backup) || !file.original.SequenceEqual(File.ReadAllBytes(backup)))
+                                throw new IOException(X3Utils.Ui("Config.RecoveryBackupInvalid"));
+                            // Never overwrite a third-party edit during recovery.
+                            if (File.Exists(file.PathName) && !rendered[file].SequenceEqual(File.ReadAllBytes(file.PathName)))
+                                throw new IOException(X3Utils.Ui("GameConfigFile.TheConfigurationChangedOnDiskReopenIt"));
+                            restore = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file.PathName)), Guid.NewGuid().ToString("N") + ".tmp");
+                            File.Copy(backup, restore);
+                            if (File.Exists(file.PathName)) File.Replace(restore, file.PathName, null);
+                            else File.Move(restore, file.PathName);
+                            if (!file.original.SequenceEqual(File.ReadAllBytes(file.PathName)))
+                                throw new IOException(X3Utils.Ui("Config.RecoveryBackupInvalid"));
+                        }
+                        catch (Exception recovery)
+                        {
+                            recoveryErrors.Add(file.PathName + " / " + backup + ": " + recovery.Message);
+                        }
+                        finally { DeleteTemporary(restore); }
+                    }
+                    if (recoveryErrors.Count != 0)
+                        throw new IOException(X3Utils.Ui("Config.RollbackFailed", failure.Message, string.Join(Environment.NewLine, recoveryErrors)), failure);
+                    if (attempted.Count != 0)
+                        throw new IOException(X3Utils.Ui("Config.SaveRolledBack", failure.Message), failure);
+                    throw;
+                }
+                finally
+                {
+                    foreach (var guard in guards) guard.Dispose();
+                    foreach (string temp in temps.Values) DeleteTemporary(temp);
+                    gate.ReleaseMutex();
                 }
             }
-            finally
-            {
-                if (File.Exists(temp)) File.Delete(temp);
-            }
+        }
+
+        private static void DeleteTemporary(string path)
+        {
+            // Cleanup must not turn a successful save into a reported failure.
+            try { if (path != null && File.Exists(path)) File.Delete(path); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 }

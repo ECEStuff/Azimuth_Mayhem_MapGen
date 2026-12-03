@@ -90,6 +90,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="GameConfigFile.cs" />
+    <Compile Include="ConfigDefaultResolver.cs" />
     <Compile Include="BodGen.cs" />
     <Compile Include="CustomMusic.cs">
       <SubType>Form</SubType>

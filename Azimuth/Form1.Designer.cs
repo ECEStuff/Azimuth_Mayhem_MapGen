@@ -147,9 +147,7 @@ namespace Azimuth
             this.btnStartGame = new System.Windows.Forms.ToolStripButton();
             this.folderBrowserDialog1 = new System.Windows.Forms.FolderBrowserDialog();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.btnConfig = new System.Windows.Forms.ToolStripDropDownButton();
-            this.edit9972 = new System.Windows.Forms.ToolStripMenuItem();
-            this.edit9973 = new System.Windows.Forms.ToolStripMenuItem();
+            this.btnConfig = new System.Windows.Forms.ToolStripButton();
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
             this.btnShowMap = new System.Windows.Forms.ToolStripButton();
             this.btnShowTerran = new System.Windows.Forms.ToolStripButton();
@@ -1609,28 +1607,13 @@ namespace Azimuth
             // 
             // btnConfig
             // 
-            this.btnConfig.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.edit9972,
-            this.edit9973});
             this.btnConfig.Image = ((System.Drawing.Image)(resources.GetObject("btnConfig.Image")));
             this.btnConfig.Name = "btnConfig";
             this.btnConfig.Size = new System.Drawing.Size(72, 22);
             this.btnConfig.Text = "Config";
             this.btnConfig.ToolTipText = "Edit Mayhem game settings in the 9972 and 9973 configuration files";
             // 
-            // edit9972
-            // 
-            this.edit9972.Name = "edit9972";
-            this.edit9972.Size = new System.Drawing.Size(306, 22);
-            this.edit9972.Text = "9972 — Mayhem settings…";
-            this.edit9972.Click += new System.EventHandler(this.edit9972_Click);
-            // 
-            // edit9973
-            // 
-            this.edit9973.Name = "edit9973";
-            this.edit9973.Size = new System.Drawing.Size(306, 22);
-            this.edit9973.Text = "9973 — Zero Hour and Renegades settings…";
-            this.edit9973.Click += new System.EventHandler(this.edit9973_Click);
+            this.btnConfig.Click += new System.EventHandler(this.btnConfig_Click);
             // 
             // toolStrip1
             // 
@@ -1995,9 +1978,7 @@ namespace Azimuth
         private System.Windows.Forms.Label lblMayhemSave;
         private System.Windows.Forms.Label lblMayhemRoot;
         private System.Windows.Forms.RadioButton rbAllMusic;
-        private System.Windows.Forms.ToolStripDropDownButton btnConfig;
-        private System.Windows.Forms.ToolStripMenuItem edit9972;
-        private System.Windows.Forms.ToolStripMenuItem edit9973;
+        private System.Windows.Forms.ToolStripButton btnConfig;
         private System.Windows.Forms.ToolStrip toolStrip1;
         private System.Windows.Forms.ToolStripButton btnShowMap;
         private System.Windows.Forms.ToolStripButton btnShowTerran;
