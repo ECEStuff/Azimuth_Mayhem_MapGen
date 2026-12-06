@@ -25,6 +25,7 @@ namespace Azimuth
             X3Utils.SetControlChildrenText(this);
             Text = X3Utils.Ui("CustomMusic.Title");
             btnOk.DialogResult = DialogResult.None;
+            LoadHelpText();
         }
 
         public CustomMusic(string existingFolder, string x3root)
@@ -35,8 +36,34 @@ namespace Azimuth
             btnOk.DialogResult = DialogResult.None;
             lblFolderName.Text = existingFolder;
             m_x3root = x3root;
+            LoadHelpText();
         }
 
+
+        private void LoadHelpText()
+        {
+            // Help follows the UI language, not the installed game's language.
+            string english = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "HelpCustomMusic.txt");
+            foreach (string path in new[] { X3Utils.HelpFile("HelpCustomMusic"), english }.Distinct())
+            {
+                try
+                {
+                    string help = File.ReadAllText(path, Encoding.UTF8);
+                    if (string.IsNullOrWhiteSpace(help)) continue;
+                    richTextBox1.Text = help;
+                    return;
+                }
+                catch (IOException) { } // Missing or unreadable: try English.
+                catch (UnauthorizedAccessException) { }
+            }
+
+            // The same English text file is embedded as a last-resort fallback.
+            using (var stream = typeof(CustomMusic).Assembly.GetManifestResourceStream(
+                "Azimuth.HelpCustomMusic.txt"))
+            using (var reader = new StreamReader(stream, Encoding.UTF8))
+                richTextBox1.Text = reader.ReadToEnd();
+        }
 
         private void btnSelectFolder_Click(object sender, EventArgs e)
         {

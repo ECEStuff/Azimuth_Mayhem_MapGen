@@ -322,22 +322,19 @@ namespace Azimuth
         private void Export()
         {
             var scope = new[] { activePage }.AsEnumerable();
-            if (files.Count > 1)
+            bool customizedOnly;
+            using (var options = new ConfigPresetExportDialog())
             {
-                var scopeChoice = MessageBox.Show(this, X3Utils.Ui("Config.ExportScope"), Text,
-                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
-                if (scopeChoice == DialogResult.Cancel) return;
-                if (scopeChoice == DialogResult.Yes) scope = InstalledPages;
+                if (options.ShowOptions(this, files.Count > 1, file.Page) != DialogResult.OK) return;
+                if (options.ExportBothPages) scope = InstalledPages;
+                customizedOnly = options.CustomizedOnly;
             }
-            var choice = MessageBox.Show(this, X3Utils.Ui("Config.ExportChoice"), Text,
-                MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
-            if (choice == DialogResult.Cancel) return;
             var preset = new Dictionary<string, Dictionary<string, string>>();
             int unknown = 0;
             foreach (var tab in scope)
             {
                 var values = Values(tab);
-                if (choice == DialogResult.No)
+                if (customizedOnly)
                 {
                     var baseline = KnownDefaults(tab);
                     unknown += values.Keys.Count(id => !baseline.ContainsKey(id));
@@ -390,13 +387,16 @@ namespace Azimuth
                 if (matching.Count == 0) throw new InvalidDataException(X3Utils.Ui("GameConfigEditor.NoMatchingSettingIDs"));
                 if (unmatched.Count > 0 && MessageBox.Show(this, X3Utils.Ui("Config.UnmatchedPreset", string.Join(", ", unmatched)), Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
-                var choice = MessageBox.Show(this, X3Utils.Ui("Config.ImportChoice"), Text,
-                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
-                if (choice == DialogResult.Cancel) return;
+                bool resetBeforeImport;
+                using (var options = new ConfigPresetImportDialog())
+                {
+                    if (options.ShowOptions(this) != DialogResult.OK) return;
+                    resetBeforeImport = options.ResetBeforeImport;
+                }
                 var plans = new Dictionary<TabPage, Dictionary<string, string>>();
                 foreach (var pair in matching)
                 {
-                    var result = choice == DialogResult.No ? KnownDefaults(pair.Key) : new Dictionary<string, string>();
+                    var result = resetBeforeImport ? KnownDefaults(pair.Key) : new Dictionary<string, string>();
                     foreach (var value in pair.Value) result[value.Key] = value.Value;
                     plans.Add(pair.Key, result);
                 }

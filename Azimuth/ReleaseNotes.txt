@@ -17,6 +17,9 @@ FIXES AND TECHNICAL CHANGES
   - Added full and customized-only preset export, explicit merge/reset import, and unmatched-ID reporting.
   - Added a customized-only filter and automatic recovery backups before replacing configuration files.
   - Combined 9972 and 9973 into a tabbed configuration editor with independent filters, cross-page presets, and coordinated saving with rollback on failure.
+  - Replaced consecutive Yes/No preset prompts with a single export options dialog and an explicit Merge or Reset and apply import dialog.
+
+- Localized Custom Music help using separate English and Russian text files, with English fallback. Enlarged the help font and made the dialog resizable. Thanks to Fallout (EG / alexalsp) for the Russian translation and UI feedback.
 
 Existing galaxies remain compatible. Galaxy generation and gameplay balance are unchanged.
 

@@ -86,6 +86,18 @@
     <Compile Include="GameConfigEditor.Designer.cs">
       <DependentUpon>GameConfigEditor.cs</DependentUpon>
     </Compile>
+    <Compile Include="ConfigPresetExportDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ConfigPresetExportDialog.Designer.cs">
+      <DependentUpon>ConfigPresetExportDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ConfigPresetImportDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ConfigPresetImportDialog.Designer.cs">
+      <DependentUpon>ConfigPresetImportDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="ConfigSettingsGrid.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -258,6 +270,15 @@
     </Content>
     <Content Include="Icons\Azimuth.ico" />
     <Content Include="Design.txt" />
+    <EmbeddedResource Include="HelpCustomMusic.txt">
+      <LogicalName>Azimuth.HelpCustomMusic.txt</LogicalName>
+    </EmbeddedResource>
+    <Content Include="HelpCustomMusic.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="HelpCustomMusic_07.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="HelpMain.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
