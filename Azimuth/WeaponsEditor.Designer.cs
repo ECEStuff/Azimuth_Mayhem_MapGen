@@ -30,20 +30,20 @@ namespace Azimuth
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(WeaponsEditor));
-            this.gbAction = new System.Windows.Forms.GroupBox();
-            this.rbAllShipStatsForRace = new System.Windows.Forms.RadioButton();
-            this.rbAllShipStats = new System.Windows.Forms.RadioButton();
-            this.rbRandomizeAllWeapons = new System.Windows.Forms.RadioButton();
+            this.gbAction = new Azimuth.ThemeGroupBox();
+            this.rbAllShipStatsForRace = new Azimuth.ThemeRadioButton();
+            this.rbAllShipStats = new Azimuth.ThemeRadioButton();
+            this.rbRandomizeAllWeapons = new Azimuth.ThemeRadioButton();
             this.btnDoIt = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
-            this.cbRace = new System.Windows.Forms.ComboBox();
+            this.cbRace = new Azimuth.ThemeComboBox();
             this.label1 = new System.Windows.Forms.Label();
             this.btnRestore = new System.Windows.Forms.Button();
             this.lblNote = new System.Windows.Forms.Label();
             this.btnHelpMain = new System.Windows.Forms.Button();
-            this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.rbThirtypercent = new System.Windows.Forms.RadioButton();
-            this.rbTwentypercent = new System.Windows.Forms.RadioButton();
+            this.groupBox1 = new Azimuth.ThemeGroupBox();
+            this.rbThirtypercent = new Azimuth.ThemeRadioButton();
+            this.rbTwentypercent = new Azimuth.ThemeRadioButton();
             this.gbAction.SuspendLayout();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -117,6 +117,7 @@ namespace Azimuth
             // 
             // cbRace
             // 
+            this.cbRace.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cbRace.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbRace.FormattingEnabled = true;
             this.cbRace.Location = new System.Drawing.Point(70, 151);
@@ -127,6 +128,7 @@ namespace Azimuth
             // label1
             // 
             this.label1.AutoSize = true;
+            this.label1.BackColor = System.Drawing.Color.Transparent;
             this.label1.Location = new System.Drawing.Point(20, 154);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(33, 13);
@@ -232,19 +234,19 @@ namespace Azimuth
 
         #endregion
 
-        private System.Windows.Forms.GroupBox gbAction;
-        private System.Windows.Forms.RadioButton rbAllShipStatsForRace;
-        private System.Windows.Forms.RadioButton rbAllShipStats;
-        private System.Windows.Forms.RadioButton rbRandomizeAllWeapons;
+        private Azimuth.ThemeGroupBox gbAction;
+        private Azimuth.ThemeRadioButton rbAllShipStatsForRace;
+        private Azimuth.ThemeRadioButton rbAllShipStats;
+        private Azimuth.ThemeRadioButton rbRandomizeAllWeapons;
         private System.Windows.Forms.Button btnDoIt;
         private System.Windows.Forms.Button btnExit;
-        private System.Windows.Forms.ComboBox cbRace;
+        private Azimuth.ThemeComboBox cbRace;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btnRestore;
         private System.Windows.Forms.Label lblNote;
         private System.Windows.Forms.Button btnHelpMain;
-        private System.Windows.Forms.GroupBox groupBox1;
-        private System.Windows.Forms.RadioButton rbThirtypercent;
-        private System.Windows.Forms.RadioButton rbTwentypercent;
+        private Azimuth.ThemeGroupBox groupBox1;
+        private Azimuth.ThemeRadioButton rbThirtypercent;
+        private Azimuth.ThemeRadioButton rbTwentypercent;
     }
 }

@@ -9,6 +9,16 @@ namespace Azimuth
     [ToolboxItem(false)]
     public class ConfigSettingsGrid : DataGridView
     {
+        public ConfigSettingsGrid()
+        {
+            // Keep column headers neutral even when a row owns the current cell.
+            // Native visual-style headers can highlight that column independently of SelectionBackColor, so use the standard unthemed cell painter.
+            EnableHeadersVisualStyles = false;
+            var header = ColumnHeadersDefaultCellStyle;
+            header.SelectionBackColor = header.BackColor;
+            header.SelectionForeColor = header.ForeColor;
+        }
+
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);

@@ -20,6 +20,8 @@ namespace Azimuth
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
         public readonly string PathName;
         public readonly string Page;
+        internal string ContentFingerprint { get; }
+        internal string DefinitionFingerprint { get; }
         public readonly List<XElement> Entries;
         public readonly Dictionary<string, string> Sections = new Dictionary<string, string>();
 
@@ -43,6 +45,14 @@ namespace Azimuth
             Entries = settings.Elements("t").Where(IsSetting).ToList();
             if (Entries.Count == 0 || Entries.GroupBy(Id).Any(group => group.Count() > 1))
                 throw new InvalidDataException(X3Utils.Ui("GameConfigFile.MissingSettingsOrDuplicateSettingIDsOn.Message", page));
+            ContentFingerprint = ConfigReferenceStore.Hash(original);
+            // Include page structure, IDs, comments and metadata, but not editable values.
+            // The snapshot comes from the same bytes used to populate the editor.
+            var definition = new XElement(doc.Root.Name, doc.Root.Attributes(), new XElement(settings));
+            var editableIds = new HashSet<string>(Entries.Select(Id));
+            foreach (var item in definition.Element("page").Elements("t"))
+                if (editableIds.Contains(Id(item))) item.RemoveNodes();
+            DefinitionFingerprint = ConfigReferenceStore.Hash(Utf8.GetBytes(definition.ToString(SaveOptions.DisableFormatting)));
             string section = null;
             foreach (var node in settings.Nodes())
             {

@@ -20,6 +20,7 @@ namespace Azimuth
         public WeaponsEditor()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
             X3Utils.SetControlChildrenText(this);
             Text = X3Utils.Ui("WeaponsEditor.Title");
             Icon = new System.Drawing.Icon(typeof(WeaponsEditor), "ShipsWeapons.ico");
@@ -40,7 +41,9 @@ namespace Azimuth
             // feeds 20/30 into the profile generator, which halves weapon rolls.
             rbTwentypercent.Text = X3Utils.Ui("Randomizer.PercentLimit", rbRandomizeAllWeapons.Checked ? 10 : 20);
             rbThirtypercent.Text = X3Utils.Ui("Randomizer.PercentLimit", rbRandomizeAllWeapons.Checked ? 15 : 30);
-            cbRace.Enabled = label1.Enabled = rbAllShipStatsForRace.Checked;
+            cbRace.Enabled = rbAllShipStatsForRace.Checked;
+            ThemeManager.SetForeground(label1, cbRace.Enabled
+                ? System.Drawing.SystemColors.ControlText : System.Drawing.SystemColors.GrayText);
             lblNote.Text = X3Utils.Ui(rbRandomizeAllWeapons.Checked ? "Randomizer.WeaponsNote" :
                 rbAllShipStatsForRace.Checked ? "Randomizer.RaceNote" : "Randomizer.ShipsNote");
         }

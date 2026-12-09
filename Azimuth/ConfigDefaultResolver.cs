@@ -12,6 +12,19 @@ namespace Azimuth
         internal static string FromDescription(GameConfigFile file, XElement entry)
         {
             string text = GameConfigFile.Description(entry);
+            // A terminal language-neutral marker is authoritative.
+			// Malformed or repeated markers fail closed instead of silently falling back to legacy prose.
+            int markers = Regex.Matches(text, @"\[\s*default\b", Options).Count;
+            if (markers != 0)
+            {
+                if (markers != 1) return null;
+                Match marker = Regex.Match(text,
+                    @"\[default:\s*(?:([+-]?[0-9]+)|'([^'\r\n]*)')\s*\]\s*$", Options);
+                if (!marker.Success) return null;
+                bool quoted = marker.Groups[2].Success;
+                if (quoted && !(file.Page == "9973" && GameConfigFile.Id(entry) == "71")) return null;
+                return Validated(file, entry, quoted ? marker.Groups[2].Value : marker.Groups[1].Value);
+            }
             // Count declarations, not ordinary prose such as "Default import threshold".
             // Still reject multiple edition/version defaults rather than choosing one automatically.
             if (Regex.Matches(text, @"\bdefault(?:\s*:|\s+(?=[+-]?[0-9]+\b|'))", Options).Count != 1)
@@ -34,6 +47,11 @@ namespace Azimuth
                 if (quoted.Success) value = quoted.Groups[1].Value;
             }
 
+            return Validated(file, entry, value);
+        }
+
+        private static string Validated(GameConfigFile file, XElement entry, string value)
+        {
             // Qualified defaults, ranges and other unsupported prose remain unknown.
             if (value == null) return null;
             try { file.Validate(entry, value); }

@@ -119,17 +119,8 @@ namespace Azimuth
 		// This keeps the original Settings.txt format without replacing localization files.
         public static string GetUiLanguage()
         {
-            string settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Settings.txt");
-            if (File.Exists(settingsPath))
-            {
-                foreach (string line in File.ReadAllLines(settingsPath))
-                {
-                    if (!line.StartsWith("UiLanguage|", StringComparison.Ordinal))
-                        continue;
-                    string choice = line.Substring("UiLanguage|".Length).Trim();
-                    return choice == "07" ? "07" : "44";
-                }
-            }
+            string choice = ApplicationSettings.Current.Get("UiLanguage");
+            if (choice != null) return choice.Trim() == "07" ? "07" : "44";
 
             // Backward compatibility: older releases selected Russian by replacing Localizations.json.
 			// Detect that once, before a preference is saved.
@@ -151,14 +142,7 @@ namespace Azimuth
             if (language != "44" && language != "07")
                 throw new ArgumentException("Unsupported UI language", nameof(language));
 
-            string settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Settings.txt");
-            List<string> lines = File.Exists(settingsPath)
-                ? File.ReadAllLines(settingsPath).ToList() : new List<string>();
-            int index = lines.FindIndex(line => line.StartsWith("UiLanguage|", StringComparison.Ordinal));
-            string setting = "UiLanguage|" + language;
-            if (index < 0) lines.Add(setting);
-            else lines[index] = setting;
-            File.WriteAllLines(settingsPath, lines);
+            ApplicationSettings.Current.Set("UiLanguage", language);
         }
 
         public static void LoadLocalization(string requestedLanguage = null)
@@ -528,38 +512,20 @@ namespace Azimuth
 
         public static string GetSetting(string settingName)
         {
-            List<string> settings = File.ReadAllLines("Settings.txt").ToList();
-
-            foreach (string setting in settings)
-            {
-                if (setting.StartsWith(settingName))
-                {
-                    return setting.Replace(settingName + "|", string.Empty);
-                }
-            }
+            string value = ApplicationSettings.Current.Get(settingName);
+            if (value != null) return value;
             throw new Exception(X3Utils.Ui("X3Utils.SettingNotFound", settingName));
         }
 
         public static void EnsureSetting(string settingName, string defaultValue)
         {
-            List<string> settings = File.ReadAllLines("Settings.txt").ToList();
-
-            if (settings.Any(line => line.StartsWith(settingName + "|", StringComparison.Ordinal)))
-                return;
-
-            settings.Add(settingName + "|" + defaultValue);
-            File.WriteAllLines("Settings.txt", settings);
+            ApplicationSettings.Current.Ensure(settingName, defaultValue);
         }
 
         public static void SaveSetting(string settingName, string value)
         {
-            List<string> settings = File.ReadAllLines("Settings.txt").ToList();
-
-            int index = settings.FindIndex(item => item.StartsWith(settingName + "|"));
-            if (index == -1) throw new Exception(X3Utils.Ui("X3Utils.SettingNotFoundInSettingsTxt", settingName));
-
-            settings[index] = settingName + "|" + value;
-            File.WriteAllLines("Settings.txt", settings);
+            if (!ApplicationSettings.Current.Set(settingName, value, requireExisting: true))
+                throw new Exception(X3Utils.Ui("X3Utils.SettingNotFoundInSettingsTxt", settingName));
         }
 
         // Suggest the closest existing folder to the standard X3AP save location.

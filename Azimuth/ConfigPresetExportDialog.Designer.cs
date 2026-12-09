@@ -5,23 +5,23 @@ namespace Azimuth
 {
     partial class ConfigPresetExportDialog
     {
-        private GroupBox scopeGroup;
-        private RadioButton bothPages;
-        private RadioButton currentPage;
-        private GroupBox contentsGroup;
-        private RadioButton allSettings;
-        private RadioButton customizedSettings;
+        private ThemeGroupBox scopeGroup;
+        private Azimuth.ThemeRadioButton bothPages;
+        private Azimuth.ThemeRadioButton currentPage;
+        private ThemeGroupBox contentsGroup;
+        private Azimuth.ThemeRadioButton allSettings;
+        private Azimuth.ThemeRadioButton customizedSettings;
         private Button exportButton;
         private Button cancelButton;
 
         private void InitializeComponent()
         {
-            this.scopeGroup = new System.Windows.Forms.GroupBox();
-            this.bothPages = new System.Windows.Forms.RadioButton();
-            this.currentPage = new System.Windows.Forms.RadioButton();
-            this.contentsGroup = new System.Windows.Forms.GroupBox();
-            this.allSettings = new System.Windows.Forms.RadioButton();
-            this.customizedSettings = new System.Windows.Forms.RadioButton();
+            this.scopeGroup = new Azimuth.ThemeGroupBox();
+            this.bothPages = new Azimuth.ThemeRadioButton();
+            this.currentPage = new Azimuth.ThemeRadioButton();
+            this.contentsGroup = new Azimuth.ThemeGroupBox();
+            this.allSettings = new Azimuth.ThemeRadioButton();
+            this.customizedSettings = new Azimuth.ThemeRadioButton();
             this.exportButton = new System.Windows.Forms.Button();
             this.cancelButton = new System.Windows.Forms.Button();
             this.scopeGroup.SuspendLayout();

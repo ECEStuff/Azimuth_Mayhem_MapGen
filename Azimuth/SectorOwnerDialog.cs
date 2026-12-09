@@ -23,6 +23,7 @@ namespace Azimuth
             var cancel = new Button { Text = X3Utils.Ui("Edit.Cancel"), Left = 237, Top = 72, DialogResult = DialogResult.Cancel };
             Controls.AddRange(new Control[] { label, owners, ok, cancel });
             AcceptButton = ok; CancelButton = cancel;
+            ThemeManager.Attach(this);
         }
         internal static string OwnerName(int id)
         {

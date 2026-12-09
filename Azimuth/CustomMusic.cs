@@ -22,6 +22,7 @@ namespace Azimuth
         public CustomMusic()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
             X3Utils.SetControlChildrenText(this);
             Text = X3Utils.Ui("CustomMusic.Title");
             btnOk.DialogResult = DialogResult.None;
@@ -31,6 +32,7 @@ namespace Azimuth
         public CustomMusic(string existingFolder, string x3root)
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
             X3Utils.SetControlChildrenText(this);
             Text = X3Utils.Ui("CustomMusic.Title");
             btnOk.DialogResult = DialogResult.None;
@@ -67,7 +69,7 @@ namespace Azimuth
 
         private void btnSelectFolder_Click(object sender, EventArgs e)
         {
-            if (folderBrowserDialog1.ShowDialog() == DialogResult.OK)
+            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK)
             {
                 if (Directory.Exists(folderBrowserDialog1.SelectedPath))
                 {

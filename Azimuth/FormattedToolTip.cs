@@ -40,9 +40,13 @@ namespace Azimuth
 
             tooltip.Draw += (sender, e) =>
             {
-                using (var background = new SolidBrush(Color.LightYellow))
+                var palette = ThemeManager.Palette;
+                Color fill = palette == null ? Color.LightYellow : palette.HighContrast ? SystemColors.Info : palette.Input;
+                Color ink = palette == null ? Color.Black : palette.HighContrast ? SystemColors.InfoText : palette.Text;
+                Color edge = palette == null ? Color.DarkGoldenrod : palette.HighContrast ? SystemColors.InfoText : palette.Border;
+                using (var background = new SolidBrush(fill))
                     e.Graphics.FillRectangle(background, e.Bounds);
-                using (var border = new Pen(Color.DarkGoldenrod))
+                using (var border = new Pen(edge))
                     e.Graphics.DrawRectangle(border,
                         e.Bounds.X, e.Bounds.Y, e.Bounds.Width - 1, e.Bounds.Height - 1);
 
@@ -51,7 +55,7 @@ namespace Azimuth
                     Math.Max(1, e.Bounds.Height - VerticalPadding));
                 using (var font = new Font("Segoe UI", 11f, FontStyle.Regular))
                     TextRenderer.DrawText(e.Graphics, e.ToolTipText, font,
-                        textArea, Color.Black, TextFlags);
+                        textArea, ink, TextFlags);
             };
         }
     }

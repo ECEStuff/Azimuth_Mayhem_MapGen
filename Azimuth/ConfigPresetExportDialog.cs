@@ -7,6 +7,7 @@ namespace Azimuth
         public ConfigPresetExportDialog()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
         }
 
         internal bool ExportBothPages => bothPages.Enabled && bothPages.Checked;

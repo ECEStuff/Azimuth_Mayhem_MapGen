@@ -34,37 +34,77 @@ namespace Azimuth
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.rtb1 = new System.Windows.Forms.RichTextBox();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
-            this.chkShowRelations = new System.Windows.Forms.CheckBox();
             this.btnCustomMusic = new System.Windows.Forms.Button();
-            this.gbMapOptions = new System.Windows.Forms.GroupBox();
-            this.cbUseParticles = new System.Windows.Forms.CheckBox();
-            this.cbLimitedEnclaves = new System.Windows.Forms.CheckBox();
-            this.cbClusteredXenon = new System.Windows.Forms.CheckBox();
-            this.cbClusteredVoids = new System.Windows.Forms.CheckBox();
-            this.gbMapLevels = new System.Windows.Forms.GroupBox();
-            this.xenonSlider = new System.Windows.Forms.TrackBar();
-            this.xenonLabel = new System.Windows.Forms.Label();
-            this.lblFog = new System.Windows.Forms.Label();
-            this.tbFog = new System.Windows.Forms.TrackBar();
-            this.voidSlider = new System.Windows.Forms.TrackBar();
-            this.voidLabel = new System.Windows.Forms.Label();
             this.lblMayhemSave = new System.Windows.Forms.Label();
             this.lblMayhemRoot = new System.Windows.Forms.Label();
             this.btnGenerateStats = new System.Windows.Forms.Button();
-            this.gbSystemSpread = new System.Windows.Forms.GroupBox();
-            this.udTerran = new System.Windows.Forms.NumericUpDown();
+            this.btnSaveGalaxy = new System.Windows.Forms.Button();
+            this.tblActiveGalaxyStatus = new System.Windows.Forms.TableLayoutPanel();
+            this.lblActiveGal = new System.Windows.Forms.Label();
+            this.lblCurGalaxyName = new System.Windows.Forms.Label();
+            this.lblX3SaveGameFolder = new System.Windows.Forms.LinkLabel();
+            this.lblX3RootFolder = new System.Windows.Forms.LinkLabel();
+            this.btnGenerateGates = new System.Windows.Forms.Button();
+            this.btnGenerateSystems = new System.Windows.Forms.Button();
+            this.btnStartGame = new System.Windows.Forms.ToolStripButton();
+            this.folderBrowserDialog1 = new System.Windows.Forms.FolderBrowserDialog();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.btnConfig = new System.Windows.Forms.ToolStripButton();
+            this.toolStrip1 = new System.Windows.Forms.ToolStrip();
+            this.btnShowMap = new System.Windows.Forms.ToolStripButton();
+            this.btnShowTerran = new System.Windows.Forms.ToolStripButton();
+            this.btnShowSectorStats = new System.Windows.Forms.ToolStripButton();
+            this.btnShowSectorNames = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparatorEditors = new System.Windows.Forms.ToolStripSeparator();
+            this.btnLaunchWeaponsEditor = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparatorFind = new System.Windows.Forms.ToolStripSeparator();
+            this.lblFindCaption = new System.Windows.Forms.ToolStripLabel();
+            this.txtFindSector = new System.Windows.Forms.ToolStripTextBox();
+            this.btnFindNext = new System.Windows.Forms.ToolStripButton();
+            this.lblFindStatus = new System.Windows.Forms.ToolStripLabel();
+            this.btnExportPng = new System.Windows.Forms.ToolStripButton();
+            this.lblWarning = new System.Windows.Forms.ToolStripLabel();
+            this.lblSectorCount = new System.Windows.Forms.ToolStripLabel();
+            this.btnHelpMenu = new System.Windows.Forms.ToolStripDropDownButton();
+            this.miLanguage = new System.Windows.Forms.ToolStripMenuItem();
+            this.miLanguageEnglish = new System.Windows.Forms.ToolStripMenuItem();
+            this.miLanguageRussian = new System.Windows.Forms.ToolStripMenuItem();
+            this.miAppearance = new System.Windows.Forms.ToolStripMenuItem();
+            this.miResetGenerationPreferences = new System.Windows.Forms.ToolStripMenuItem();
+            this.miThemeLight = new System.Windows.Forms.ToolStripMenuItem();
+            this.miThemeDark = new System.Windows.Forms.ToolStripMenuItem();
+            this.miThemeSystem = new System.Windows.Forms.ToolStripMenuItem();
+            this.miLanguageSeparator = new System.Windows.Forms.ToolStripSeparator();
+            this.miUserGuide = new System.Windows.Forms.ToolStripMenuItem();
+            this.miReleaseNotes = new System.Windows.Forms.ToolStripMenuItem();
+            this.miAboutAzimuth = new System.Windows.Forms.ToolStripMenuItem();
+            this.chkShowRelations = new Azimuth.ThemeCheckBox();
+            this.gbMapOptions = new Azimuth.ThemeGroupBox();
+            this.cbUseParticles = new Azimuth.ThemeCheckBox();
+            this.cbLimitedEnclaves = new Azimuth.ThemeCheckBox();
+            this.cbClusteredXenon = new Azimuth.ThemeCheckBox();
+            this.cbClusteredVoids = new Azimuth.ThemeCheckBox();
+            this.gbMapLevels = new Azimuth.ThemeGroupBox();
+            this.xenonSlider = new Azimuth.ThemeTrackBar();
+            this.xenonLabel = new System.Windows.Forms.Label();
+            this.lblFog = new System.Windows.Forms.Label();
+            this.tbFog = new Azimuth.ThemeTrackBar();
+            this.voidSlider = new Azimuth.ThemeTrackBar();
+            this.voidLabel = new System.Windows.Forms.Label();
+            this.gbSystemSpread = new Azimuth.ThemeGroupBox();
+            this.udTerran = new Azimuth.ThemeNumericUpDown();
             this.lblTerranSpread = new System.Windows.Forms.Label();
-            this.udSplit = new System.Windows.Forms.NumericUpDown();
-            this.udArgon = new System.Windows.Forms.NumericUpDown();
+            this.udSplit = new Azimuth.ThemeNumericUpDown();
+            this.udArgon = new Azimuth.ThemeNumericUpDown();
             this.lblArgonSpread = new System.Windows.Forms.Label();
-            this.udBoron = new System.Windows.Forms.NumericUpDown();
+            this.udBoron = new Azimuth.ThemeNumericUpDown();
             this.lblBoronSpread = new System.Windows.Forms.Label();
             this.lblSplitSpread = new System.Windows.Forms.Label();
-            this.udParanid = new System.Windows.Forms.NumericUpDown();
+            this.udParanid = new Azimuth.ThemeNumericUpDown();
             this.lblParanidSpread = new System.Windows.Forms.Label();
-            this.udTeladi = new System.Windows.Forms.NumericUpDown();
+            this.udTeladi = new Azimuth.ThemeNumericUpDown();
             this.lblTeladiSpread = new System.Windows.Forms.Label();
-            this.gbRelations = new System.Windows.Forms.GroupBox();
+            this.gbRelations = new Azimuth.ThemeGroupBox();
             this.label11 = new System.Windows.Forms.Label();
             this.label10 = new System.Windows.Forms.Label();
             this.label9 = new System.Windows.Forms.Label();
@@ -107,75 +147,42 @@ namespace Azimuth
             this.lblTeladi2 = new System.Windows.Forms.Label();
             this.lblSplit2 = new System.Windows.Forms.Label();
             this.lblParanid2 = new System.Windows.Forms.Label();
-            this.gbMusic = new System.Windows.Forms.GroupBox();
-            this.rbCustom = new System.Windows.Forms.RadioButton();
-            this.rbAllMusic = new System.Windows.Forms.RadioButton();
-            this.rbLitcubeMusic = new System.Windows.Forms.RadioButton();
-            this.rbBasicMusic = new System.Windows.Forms.RadioButton();
-            this.btnSaveGalaxy = new System.Windows.Forms.Button();
-            this.tblActiveGalaxyStatus = new System.Windows.Forms.TableLayoutPanel();
-            this.lblActiveGal = new System.Windows.Forms.Label();
-            this.lblCurGalaxyName = new System.Windows.Forms.Label();
-            this.lblX3SaveGameFolder = new System.Windows.Forms.LinkLabel();
-            this.gbMapType = new System.Windows.Forms.GroupBox();
-            this.rbRectMap = new System.Windows.Forms.RadioButton();
-            this.rbSquareMap = new System.Windows.Forms.RadioButton();
-            this.lblX3RootFolder = new System.Windows.Forms.LinkLabel();
-            this.btnGenerateGates = new System.Windows.Forms.Button();
-            this.gbGateDensity = new System.Windows.Forms.GroupBox();
-            this.rbHighGateDensity = new System.Windows.Forms.RadioButton();
-            this.rbLowGateDensity = new System.Windows.Forms.RadioButton();
-            this.gbGalaxySize = new System.Windows.Forms.GroupBox();
-            this.rbLargeGalaxy = new System.Windows.Forms.RadioButton();
-            this.rbMediumGalaxy = new System.Windows.Forms.RadioButton();
-            this.rbSmallGalaxy = new System.Windows.Forms.RadioButton();
-            this.gbExpansion = new System.Windows.Forms.GroupBox();
-            this.rbAdvanced = new System.Windows.Forms.RadioButton();
-            this.rbAverage = new System.Windows.Forms.RadioButton();
-            this.rbEarly = new System.Windows.Forms.RadioButton();
-            this.rbOrigin = new System.Windows.Forms.RadioButton();
-            this.btnGenerateSystems = new System.Windows.Forms.Button();
-            this.gbGalaxyStart = new System.Windows.Forms.GroupBox();
-            this.rbStandardStart = new System.Windows.Forms.RadioButton();
-            this.rbChaoticStart = new System.Windows.Forms.RadioButton();
-            this.rbPeacefulStart = new System.Windows.Forms.RadioButton();
-            this.gbChallenge = new System.Windows.Forms.GroupBox();
+            this.gbMusic = new Azimuth.ThemeGroupBox();
+            this.rbCustom = new Azimuth.ThemeRadioButton();
+            this.rbAllMusic = new Azimuth.ThemeRadioButton();
+            this.rbLitcubeMusic = new Azimuth.ThemeRadioButton();
+            this.rbBasicMusic = new Azimuth.ThemeRadioButton();
+            this.gbMapType = new Azimuth.ThemeGroupBox();
+            this.rbRectMap = new Azimuth.ThemeRadioButton();
+            this.rbSquareMap = new Azimuth.ThemeRadioButton();
+            this.gbGateDensity = new Azimuth.ThemeGroupBox();
+            this.rbHighGateDensity = new Azimuth.ThemeRadioButton();
+            this.rbLowGateDensity = new Azimuth.ThemeRadioButton();
+            this.gbGalaxySize = new Azimuth.ThemeGroupBox();
+            this.rbLargeGalaxy = new Azimuth.ThemeRadioButton();
+            this.rbMediumGalaxy = new Azimuth.ThemeRadioButton();
+            this.rbSmallGalaxy = new Azimuth.ThemeRadioButton();
+            this.gbExpansion = new Azimuth.ThemeGroupBox();
+            this.rbAdvanced = new Azimuth.ThemeRadioButton();
+            this.rbAverage = new Azimuth.ThemeRadioButton();
+            this.rbEarly = new Azimuth.ThemeRadioButton();
+            this.rbOrigin = new Azimuth.ThemeRadioButton();
+            this.gbGalaxyStart = new Azimuth.ThemeGroupBox();
+            this.rbStandardStart = new Azimuth.ThemeRadioButton();
+            this.rbChaoticStart = new Azimuth.ThemeRadioButton();
+            this.rbPeacefulStart = new Azimuth.ThemeRadioButton();
+            this.gbChallenge = new Azimuth.ThemeGroupBox();
             this.lblGeneratedModifier = new System.Windows.Forms.Label();
-            this.rbNoModifier = new System.Windows.Forms.RadioButton();
-            this.rbExtraStats = new System.Windows.Forms.RadioButton();
-            this.rbSaboteurMode = new System.Windows.Forms.RadioButton();
-            this.btnStartGame = new System.Windows.Forms.ToolStripButton();
-            this.folderBrowserDialog1 = new System.Windows.Forms.FolderBrowserDialog();
-            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.btnConfig = new System.Windows.Forms.ToolStripButton();
-            this.toolStrip1 = new System.Windows.Forms.ToolStrip();
-            this.btnShowMap = new System.Windows.Forms.ToolStripButton();
-            this.btnShowTerran = new System.Windows.Forms.ToolStripButton();
-            this.btnShowSectorStats = new System.Windows.Forms.ToolStripButton();
-            this.btnShowSectorNames = new System.Windows.Forms.ToolStripButton();
-            this.toolStripSeparatorEditors = new System.Windows.Forms.ToolStripSeparator();
-            this.btnLaunchWeaponsEditor = new System.Windows.Forms.ToolStripButton();
-            this.toolStripSeparatorFind = new System.Windows.Forms.ToolStripSeparator();
-            this.lblFindCaption = new System.Windows.Forms.ToolStripLabel();
-            this.txtFindSector = new System.Windows.Forms.ToolStripTextBox();
-            this.btnFindNext = new System.Windows.Forms.ToolStripButton();
-            this.lblFindStatus = new System.Windows.Forms.ToolStripLabel();
-            this.btnExportPng = new System.Windows.Forms.ToolStripButton();
-            this.lblWarning = new System.Windows.Forms.ToolStripLabel();
-            this.lblSectorCount = new System.Windows.Forms.ToolStripLabel();
-            this.btnHelpMenu = new System.Windows.Forms.ToolStripDropDownButton();
-            this.miLanguage = new System.Windows.Forms.ToolStripMenuItem();
-            this.miLanguageEnglish = new System.Windows.Forms.ToolStripMenuItem();
-            this.miLanguageRussian = new System.Windows.Forms.ToolStripMenuItem();
-            this.miLanguageSeparator = new System.Windows.Forms.ToolStripSeparator();
-            this.miUserGuide = new System.Windows.Forms.ToolStripMenuItem();
-            this.miReleaseNotes = new System.Windows.Forms.ToolStripMenuItem();
-            this.miAboutAzimuth = new System.Windows.Forms.ToolStripMenuItem();
+            this.rbNoModifier = new Azimuth.ThemeRadioButton();
+            this.rbExtraStats = new Azimuth.ThemeRadioButton();
+            this.rbSaboteurMode = new Azimuth.ThemeRadioButton();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
             this.splitContainer1.SuspendLayout();
+            this.tblActiveGalaxyStatus.SuspendLayout();
+            this.toolStrip1.SuspendLayout();
             this.gbMapOptions.SuspendLayout();
             this.gbMapLevels.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.xenonSlider)).BeginInit();
@@ -190,14 +197,12 @@ namespace Azimuth
             ((System.ComponentModel.ISupportInitialize)(this.udTeladi)).BeginInit();
             this.gbRelations.SuspendLayout();
             this.gbMusic.SuspendLayout();
-            this.tblActiveGalaxyStatus.SuspendLayout();
             this.gbMapType.SuspendLayout();
             this.gbGateDensity.SuspendLayout();
             this.gbGalaxySize.SuspendLayout();
             this.gbExpansion.SuspendLayout();
             this.gbGalaxyStart.SuspendLayout();
             this.gbChallenge.SuspendLayout();
-            this.toolStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
             // pictureBox1
@@ -268,16 +273,6 @@ namespace Azimuth
             this.splitContainer1.SplitterDistance = 500;
             this.splitContainer1.TabIndex = 25;
             // 
-            // chkShowRelations
-            // 
-            this.chkShowRelations.AutoSize = true;
-            this.chkShowRelations.Location = new System.Drawing.Point(16, 686);
-            this.chkShowRelations.Name = "chkShowRelations";
-            this.chkShowRelations.Size = new System.Drawing.Size(129, 17);
-            this.chkShowRelations.TabIndex = 99;
-            this.chkShowRelations.Text = "Show Race Relations";
-            this.chkShowRelations.CheckedChanged += new System.EventHandler(this.chkShowRelations_CheckedChanged);
-            // 
             // btnCustomMusic
             // 
             this.btnCustomMusic.BackColor = System.Drawing.Color.Linen;
@@ -288,6 +283,429 @@ namespace Azimuth
             this.btnCustomMusic.Text = "Custom Music folder";
             this.btnCustomMusic.UseVisualStyleBackColor = false;
             this.btnCustomMusic.Click += new System.EventHandler(this.btnCustomMusic_Click);
+            // 
+            // lblMayhemSave
+            // 
+            this.lblMayhemSave.AutoSize = true;
+            this.lblMayhemSave.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMayhemSave.Location = new System.Drawing.Point(12, 104);
+            this.lblMayhemSave.Name = "lblMayhemSave";
+            this.lblMayhemSave.Size = new System.Drawing.Size(150, 13);
+            this.lblMayhemSave.TabIndex = 90;
+            this.lblMayhemSave.Text = "Mayhem 3 Save Game Folder:";
+            // 
+            // lblMayhemRoot
+            // 
+            this.lblMayhemRoot.AutoSize = true;
+            this.lblMayhemRoot.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMayhemRoot.Location = new System.Drawing.Point(12, 69);
+            this.lblMayhemRoot.Name = "lblMayhemRoot";
+            this.lblMayhemRoot.Size = new System.Drawing.Size(117, 13);
+            this.lblMayhemRoot.TabIndex = 89;
+            this.lblMayhemRoot.Text = "Mayhem 3 Root Folder:";
+            // 
+            // btnGenerateStats
+            // 
+            this.btnGenerateStats.BackColor = System.Drawing.Color.Linen;
+            this.btnGenerateStats.Enabled = false;
+            this.btnGenerateStats.Location = new System.Drawing.Point(216, 43);
+            this.btnGenerateStats.Name = "btnGenerateStats";
+            this.btnGenerateStats.Size = new System.Drawing.Size(192, 23);
+            this.btnGenerateStats.TabIndex = 88;
+            this.btnGenerateStats.Text = "Reroll Sector Stats";
+            this.btnGenerateStats.UseVisualStyleBackColor = false;
+            this.btnGenerateStats.Click += new System.EventHandler(this.btnGenerateStats_Click);
+            // 
+            // btnSaveGalaxy
+            // 
+            this.btnSaveGalaxy.BackColor = System.Drawing.Color.Linen;
+            this.btnSaveGalaxy.Location = new System.Drawing.Point(216, 12);
+            this.btnSaveGalaxy.Name = "btnSaveGalaxy";
+            this.btnSaveGalaxy.Size = new System.Drawing.Size(192, 23);
+            this.btnSaveGalaxy.TabIndex = 76;
+            this.btnSaveGalaxy.Text = "Save/Load Galaxy";
+            this.btnSaveGalaxy.UseVisualStyleBackColor = false;
+            this.btnSaveGalaxy.Click += new System.EventHandler(this.btnSaveGalaxy_Click);
+            // 
+            // tblActiveGalaxyStatus
+            // 
+            this.tblActiveGalaxyStatus.ColumnCount = 2;
+            this.tblActiveGalaxyStatus.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 245F));
+            this.tblActiveGalaxyStatus.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblActiveGalaxyStatus.Controls.Add(this.lblActiveGal, 0, 0);
+            this.tblActiveGalaxyStatus.Controls.Add(this.lblCurGalaxyName, 1, 0);
+            this.tblActiveGalaxyStatus.Location = new System.Drawing.Point(16, 139);
+            this.tblActiveGalaxyStatus.Margin = new System.Windows.Forms.Padding(0);
+            this.tblActiveGalaxyStatus.Name = "tblActiveGalaxyStatus";
+            this.tblActiveGalaxyStatus.RowCount = 1;
+            this.tblActiveGalaxyStatus.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
+            this.tblActiveGalaxyStatus.Size = new System.Drawing.Size(430, 24);
+            this.tblActiveGalaxyStatus.TabIndex = 74;
+            // 
+            // lblActiveGal
+            // 
+            this.lblActiveGal.AutoEllipsis = true;
+            this.lblActiveGal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblActiveGal.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
+            this.lblActiveGal.ForeColor = System.Drawing.Color.DarkBlue;
+            this.lblActiveGal.Location = new System.Drawing.Point(0, 0);
+            this.lblActiveGal.Margin = new System.Windows.Forms.Padding(0);
+            this.lblActiveGal.Name = "lblActiveGal";
+            this.lblActiveGal.Size = new System.Drawing.Size(245, 24);
+            this.lblActiveGal.TabIndex = 74;
+            this.lblActiveGal.Text = "Installed game galaxy:";
+            this.lblActiveGal.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCurGalaxyName
+            // 
+            this.lblCurGalaxyName.AutoEllipsis = true;
+            this.lblCurGalaxyName.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblCurGalaxyName.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
+            this.lblCurGalaxyName.ForeColor = System.Drawing.Color.DarkRed;
+            this.lblCurGalaxyName.Location = new System.Drawing.Point(253, 0);
+            this.lblCurGalaxyName.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
+            this.lblCurGalaxyName.Name = "lblCurGalaxyName";
+            this.lblCurGalaxyName.Size = new System.Drawing.Size(177, 24);
+            this.lblCurGalaxyName.TabIndex = 75;
+            this.lblCurGalaxyName.Text = "-None-";
+            this.lblCurGalaxyName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblX3SaveGameFolder
+            // 
+            this.lblX3SaveGameFolder.AutoEllipsis = true;
+            this.lblX3SaveGameFolder.BackColor = System.Drawing.Color.Transparent;
+            this.lblX3SaveGameFolder.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblX3SaveGameFolder.LinkBehavior = System.Windows.Forms.LinkBehavior.AlwaysUnderline;
+            this.lblX3SaveGameFolder.LinkColor = System.Drawing.SystemColors.HotTrack;
+            this.lblX3SaveGameFolder.Location = new System.Drawing.Point(18, 118);
+            this.lblX3SaveGameFolder.Name = "lblX3SaveGameFolder";
+            this.lblX3SaveGameFolder.Size = new System.Drawing.Size(438, 16);
+            this.lblX3SaveGameFolder.TabIndex = 72;
+            this.lblX3SaveGameFolder.TabStop = true;
+            this.lblX3SaveGameFolder.Text = "C:\\Users\\...";
+            this.lblX3SaveGameFolder.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblX3SaveGameFolder.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.btnX3SaveGameFolder_Click);
+            // 
+            // lblX3RootFolder
+            // 
+            this.lblX3RootFolder.AutoEllipsis = true;
+            this.lblX3RootFolder.BackColor = System.Drawing.Color.Transparent;
+            this.lblX3RootFolder.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblX3RootFolder.LinkBehavior = System.Windows.Forms.LinkBehavior.AlwaysUnderline;
+            this.lblX3RootFolder.LinkColor = System.Drawing.SystemColors.HotTrack;
+            this.lblX3RootFolder.Location = new System.Drawing.Point(18, 84);
+            this.lblX3RootFolder.Name = "lblX3RootFolder";
+            this.lblX3RootFolder.Size = new System.Drawing.Size(438, 16);
+            this.lblX3RootFolder.TabIndex = 68;
+            this.lblX3RootFolder.TabStop = true;
+            this.lblX3RootFolder.Text = "C:\\Mayhem\\";
+            this.lblX3RootFolder.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblX3RootFolder.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.btnRootFolder_Click);
+            // 
+            // btnGenerateGates
+            // 
+            this.btnGenerateGates.BackColor = System.Drawing.Color.Linen;
+            this.btnGenerateGates.Enabled = false;
+            this.btnGenerateGates.Location = new System.Drawing.Point(16, 43);
+            this.btnGenerateGates.Name = "btnGenerateGates";
+            this.btnGenerateGates.Size = new System.Drawing.Size(192, 23);
+            this.btnGenerateGates.TabIndex = 66;
+            this.btnGenerateGates.Text = "Regenerate Gates";
+            this.btnGenerateGates.UseVisualStyleBackColor = false;
+            this.btnGenerateGates.Click += new System.EventHandler(this.btnGenerateGates_Click);
+            // 
+            // btnGenerateSystems
+            // 
+            this.btnGenerateSystems.BackColor = System.Drawing.Color.Linen;
+            this.btnGenerateSystems.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGenerateSystems.Location = new System.Drawing.Point(16, 12);
+            this.btnGenerateSystems.Name = "btnGenerateSystems";
+            this.btnGenerateSystems.Size = new System.Drawing.Size(192, 23);
+            this.btnGenerateSystems.TabIndex = 46;
+            this.btnGenerateSystems.Text = "Generate Sectors";
+            this.btnGenerateSystems.UseVisualStyleBackColor = false;
+            this.btnGenerateSystems.Click += new System.EventHandler(this.btnGenerate_Click);
+            // 
+            // btnStartGame
+            // 
+            this.btnStartGame.Enabled = false;
+            this.btnStartGame.Image = ((System.Drawing.Image)(resources.GetObject("btnStartGame.Image")));
+            this.btnStartGame.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnStartGame.Name = "btnStartGame";
+            this.btnStartGame.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
+            this.btnStartGame.Size = new System.Drawing.Size(85, 22);
+            this.btnStartGame.Text = "Start Game";
+            this.btnStartGame.ToolTipText = "Launch X3: Albion Prelude from the selected Mayhem installation";
+            this.btnStartGame.Click += new System.EventHandler(this.btnStartGame_Click);
+            // 
+            // btnConfig
+            // 
+            this.btnConfig.Image = ((System.Drawing.Image)(resources.GetObject("btnConfig.Image")));
+            this.btnConfig.Name = "btnConfig";
+            this.btnConfig.Size = new System.Drawing.Size(63, 22);
+            this.btnConfig.Text = "Config";
+            this.btnConfig.ToolTipText = "Edit Mayhem game settings in the 9972 and 9973 configuration files";
+            this.btnConfig.Click += new System.EventHandler(this.btnConfig_Click);
+            // 
+            // toolStrip1
+            // 
+            this.toolStrip1.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.btnShowMap,
+            this.btnShowTerran,
+            this.btnShowSectorStats,
+            this.btnShowSectorNames,
+            this.toolStripSeparatorEditors,
+            this.btnLaunchWeaponsEditor,
+            this.btnConfig,
+            this.btnStartGame,
+            this.toolStripSeparatorFind,
+            this.lblFindCaption,
+            this.txtFindSector,
+            this.btnFindNext,
+            this.lblFindStatus,
+            this.btnExportPng,
+            this.lblWarning,
+            this.lblSectorCount,
+            this.btnHelpMenu});
+            this.toolStrip1.Location = new System.Drawing.Point(0, 0);
+            this.toolStrip1.Name = "toolStrip1";
+            this.toolStrip1.Size = new System.Drawing.Size(1514, 25);
+            this.toolStrip1.TabIndex = 26;
+            this.toolStrip1.Text = "toolStrip1";
+            // 
+            // btnShowMap
+            // 
+            this.btnShowMap.Checked = true;
+            this.btnShowMap.CheckOnClick = true;
+            this.btnShowMap.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.btnShowMap.Image = ((System.Drawing.Image)(resources.GetObject("btnShowMap.Image")));
+            this.btnShowMap.Name = "btnShowMap";
+            this.btnShowMap.Size = new System.Drawing.Size(83, 22);
+            this.btnShowMap.Text = "Show Map";
+            this.btnShowMap.ToolTipText = "Show or hide the map preview without changing galaxy data";
+            this.btnShowMap.Click += new System.EventHandler(this.btnShowMap_Click);
+            // 
+            // btnShowTerran
+            // 
+            this.btnShowTerran.Image = ((System.Drawing.Image)(resources.GetObject("btnShowTerran.Image")));
+            this.btnShowTerran.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnShowTerran.Name = "btnShowTerran";
+            this.btnShowTerran.Size = new System.Drawing.Size(60, 22);
+            this.btnShowTerran.Text = "Terran";
+            this.btnShowTerran.ToolTipText = "Highlight sectors with Terran Memory";
+            this.btnShowTerran.Click += new System.EventHandler(this.btnShowTerran_Click);
+            // 
+            // btnShowSectorStats
+            // 
+            this.btnShowSectorStats.Image = ((System.Drawing.Image)(resources.GetObject("btnShowSectorStats.Image")));
+            this.btnShowSectorStats.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnShowSectorStats.Name = "btnShowSectorStats";
+            this.btnShowSectorStats.Size = new System.Drawing.Size(52, 22);
+            this.btnShowSectorStats.Text = "Stats";
+            this.btnShowSectorStats.ToolTipText = "Show population and station support stats";
+            this.btnShowSectorStats.Click += new System.EventHandler(this.btnShowSectorStats_Click);
+            // 
+            // btnShowSectorNames
+            // 
+            this.btnShowSectorNames.Image = ((System.Drawing.Image)(resources.GetObject("btnShowSectorNames.Image")));
+            this.btnShowSectorNames.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnShowSectorNames.Name = "btnShowSectorNames";
+            this.btnShowSectorNames.Size = new System.Drawing.Size(100, 22);
+            this.btnShowSectorNames.Text = "Sector Names";
+            this.btnShowSectorNames.ToolTipText = "Show sector names on the galaxy map";
+            this.btnShowSectorNames.Click += new System.EventHandler(this.btnShowSectorNames_Click);
+            // 
+            // toolStripSeparatorEditors
+            // 
+            this.toolStripSeparatorEditors.Name = "toolStripSeparatorEditors";
+            this.toolStripSeparatorEditors.Size = new System.Drawing.Size(6, 25);
+            // 
+            // btnLaunchWeaponsEditor
+            // 
+            this.btnLaunchWeaponsEditor.Image = ((System.Drawing.Image)(resources.GetObject("btnLaunchWeaponsEditor.Image")));
+            this.btnLaunchWeaponsEditor.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnLaunchWeaponsEditor.Name = "btnLaunchWeaponsEditor";
+            this.btnLaunchWeaponsEditor.Size = new System.Drawing.Size(130, 22);
+            this.btnLaunchWeaponsEditor.Text = "Ships and Weapons";
+            this.btnLaunchWeaponsEditor.ToolTipText = "Randomize ship and weapon stats";
+            this.btnLaunchWeaponsEditor.Click += new System.EventHandler(this.btnLaunchWeaponsEditor_Click);
+            // 
+            // toolStripSeparatorFind
+            // 
+            this.toolStripSeparatorFind.Name = "toolStripSeparatorFind";
+            this.toolStripSeparatorFind.Size = new System.Drawing.Size(6, 25);
+            // 
+            // lblFindCaption
+            // 
+            this.lblFindCaption.Name = "lblFindCaption";
+            this.lblFindCaption.Size = new System.Drawing.Size(33, 22);
+            this.lblFindCaption.Text = "Find:";
+            // 
+            // txtFindSector
+            // 
+            this.txtFindSector.AutoSize = false;
+            this.txtFindSector.Enabled = false;
+            this.txtFindSector.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtFindSector.Name = "txtFindSector";
+            this.txtFindSector.Size = new System.Drawing.Size(155, 25);
+            this.txtFindSector.ToolTipText = "Search current galaxy by sector name (partial names supported)";
+            this.txtFindSector.KeyDown += new System.Windows.Forms.KeyEventHandler(this.SectorSearch_KeyDown);
+            this.txtFindSector.TextChanged += new System.EventHandler(this.txtFindSector_TextChanged);
+            // 
+            // btnFindNext
+            // 
+            this.btnFindNext.Enabled = false;
+            this.btnFindNext.Name = "btnFindNext";
+            this.btnFindNext.Size = new System.Drawing.Size(61, 22);
+            this.btnFindNext.Text = "Find Next";
+            this.btnFindNext.ToolTipText = "Find the next matching sector (Enter also works)";
+            this.btnFindNext.Click += new System.EventHandler(this.btnFindNext_Click);
+            // 
+            // lblFindStatus
+            // 
+            this.lblFindStatus.Name = "lblFindStatus";
+            this.lblFindStatus.Size = new System.Drawing.Size(0, 22);
+            // 
+            // btnExportPng
+            // 
+            this.btnExportPng.Enabled = false;
+            this.btnExportPng.Name = "btnExportPng";
+            this.btnExportPng.Size = new System.Drawing.Size(71, 22);
+            this.btnExportPng.Text = "Export PNG";
+            this.btnExportPng.ToolTipText = "Export the complete galaxy map as a PNG image";
+            this.btnExportPng.Click += new System.EventHandler(this.btnExportPng_Click);
+            // 
+            // lblWarning
+            // 
+            this.lblWarning.AutoSize = false;
+            this.lblWarning.ForeColor = System.Drawing.Color.DarkRed;
+            this.lblWarning.Name = "lblWarning";
+            this.lblWarning.Size = new System.Drawing.Size(180, 22);
+            // 
+            // lblSectorCount
+            // 
+            this.lblSectorCount.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.lblSectorCount.Name = "lblSectorCount";
+            this.lblSectorCount.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
+            this.lblSectorCount.Size = new System.Drawing.Size(0, 22);
+            this.lblSectorCount.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // btnHelpMenu
+            // 
+            this.btnHelpMenu.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.btnHelpMenu.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.btnHelpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.miLanguage,
+            this.miAppearance,
+            this.miResetGenerationPreferences,
+            this.miLanguageSeparator,
+            this.miUserGuide,
+            this.miReleaseNotes,
+            this.miAboutAzimuth});
+            this.btnHelpMenu.Name = "btnHelpMenu";
+            this.btnHelpMenu.Size = new System.Drawing.Size(45, 22);
+            this.btnHelpMenu.Text = "Help";
+            this.btnHelpMenu.Click += new System.EventHandler(this.btnHelpMenu_Click);
+            // 
+            // miLanguage
+            // 
+            this.miLanguage.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.miLanguageEnglish,
+            this.miLanguageRussian});
+            this.miLanguage.Name = "miLanguage";
+            this.miLanguage.Size = new System.Drawing.Size(155, 22);
+            this.miLanguage.Text = "Language";
+            // 
+            // miLanguageEnglish
+            // 
+            this.miLanguageEnglish.Checked = true;
+            this.miLanguageEnglish.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.miLanguageEnglish.Name = "miLanguageEnglish";
+            this.miLanguageEnglish.Size = new System.Drawing.Size(119, 22);
+            this.miLanguageEnglish.Text = "English";
+            // 
+            // miLanguageRussian
+            // 
+            this.miLanguageRussian.Name = "miLanguageRussian";
+            this.miLanguageRussian.Size = new System.Drawing.Size(119, 22);
+            this.miLanguageRussian.Text = "Русский";
+            // 
+            // miAppearance
+            // 
+            this.miAppearance.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.miThemeLight,
+            this.miThemeDark,
+            this.miThemeSystem});
+            this.miAppearance.Name = "miAppearance";
+            this.miAppearance.Size = new System.Drawing.Size(155, 22);
+            this.miAppearance.Text = "Appearance";
+            // 
+            // miThemeLight
+            // 
+            this.miThemeLight.Checked = true;
+            this.miThemeLight.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.miThemeLight.Name = "miThemeLight";
+            this.miThemeLight.Size = new System.Drawing.Size(112, 22);
+            this.miThemeLight.Text = "Light";
+            this.miThemeLight.Click += new System.EventHandler(this.AppearanceMenu_Click);
+            // 
+            // miThemeDark
+            // 
+            this.miThemeDark.Name = "miThemeDark";
+            this.miThemeDark.Size = new System.Drawing.Size(112, 22);
+            this.miThemeDark.Text = "Dark";
+            this.miThemeDark.Click += new System.EventHandler(this.AppearanceMenu_Click);
+            // 
+            // miThemeSystem
+            // 
+            this.miThemeSystem.Name = "miThemeSystem";
+            this.miThemeSystem.Size = new System.Drawing.Size(112, 22);
+            this.miThemeSystem.Text = "System";
+            this.miThemeSystem.Click += new System.EventHandler(this.AppearanceMenu_Click);
+            // 
+            // miResetGenerationPreferences
+            // 
+            this.miResetGenerationPreferences.Name = "miResetGenerationPreferences";
+            this.miResetGenerationPreferences.Size = new System.Drawing.Size(240, 22);
+            this.miResetGenerationPreferences.Text = "Reset Generation Preferences";
+            this.miResetGenerationPreferences.Click += new System.EventHandler(this.miResetGenerationPreferences_Click);
+            // 
+            // miLanguageSeparator
+            // 
+            this.miLanguageSeparator.Name = "miLanguageSeparator";
+            this.miLanguageSeparator.Size = new System.Drawing.Size(152, 6);
+            // 
+            // miUserGuide
+            // 
+            this.miUserGuide.Name = "miUserGuide";
+            this.miUserGuide.Size = new System.Drawing.Size(155, 22);
+            this.miUserGuide.Text = "User Guide";
+            this.miUserGuide.Click += new System.EventHandler(this.btnHelpMain_Click);
+            // 
+            // miReleaseNotes
+            // 
+            this.miReleaseNotes.Name = "miReleaseNotes";
+            this.miReleaseNotes.Size = new System.Drawing.Size(155, 22);
+            this.miReleaseNotes.Text = "Release Notes";
+            this.miReleaseNotes.Click += new System.EventHandler(this.miReleaseNotes_Click);
+            // 
+            // miAboutAzimuth
+            // 
+            this.miAboutAzimuth.Name = "miAboutAzimuth";
+            this.miAboutAzimuth.Size = new System.Drawing.Size(155, 22);
+            this.miAboutAzimuth.Text = "About Azimuth";
+            this.miAboutAzimuth.Click += new System.EventHandler(this.btnAbout_Click);
+            // 
+            // chkShowRelations
+            // 
+            this.chkShowRelations.AutoSize = true;
+            this.chkShowRelations.Location = new System.Drawing.Point(16, 686);
+            this.chkShowRelations.Name = "chkShowRelations";
+            this.chkShowRelations.Size = new System.Drawing.Size(129, 17);
+            this.chkShowRelations.TabIndex = 99;
+            this.chkShowRelations.Text = "Show Race Relations";
+            this.chkShowRelations.CheckedChanged += new System.EventHandler(this.chkShowRelations_CheckedChanged);
             // 
             // gbMapOptions
             // 
@@ -397,7 +815,7 @@ namespace Azimuth
             this.tbFog.Size = new System.Drawing.Size(130, 22);
             this.tbFog.TabIndex = 78;
             this.tbFog.TickStyle = System.Windows.Forms.TickStyle.None;
-            this.tbFog.Scroll += new System.EventHandler(this.tbFog_Scroll);
+            this.tbFog.ValueChanged += new System.EventHandler(this.tbFog_ValueChanged);
             // 
             // voidSlider
             // 
@@ -419,38 +837,6 @@ namespace Azimuth
             this.voidLabel.Size = new System.Drawing.Size(51, 13);
             this.voidLabel.TabIndex = 95;
             this.voidLabel.Text = "Void 15%";
-            // 
-            // lblMayhemSave
-            // 
-            this.lblMayhemSave.AutoSize = true;
-            this.lblMayhemSave.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblMayhemSave.Location = new System.Drawing.Point(12, 104);
-            this.lblMayhemSave.Name = "lblMayhemSave";
-            this.lblMayhemSave.Size = new System.Drawing.Size(150, 13);
-            this.lblMayhemSave.TabIndex = 90;
-            this.lblMayhemSave.Text = "Mayhem 3 Save Game Folder:";
-            // 
-            // lblMayhemRoot
-            // 
-            this.lblMayhemRoot.AutoSize = true;
-            this.lblMayhemRoot.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblMayhemRoot.Location = new System.Drawing.Point(12, 69);
-            this.lblMayhemRoot.Name = "lblMayhemRoot";
-            this.lblMayhemRoot.Size = new System.Drawing.Size(117, 13);
-            this.lblMayhemRoot.TabIndex = 89;
-            this.lblMayhemRoot.Text = "Mayhem 3 Root Folder:";
-            // 
-            // btnGenerateStats
-            // 
-            this.btnGenerateStats.BackColor = System.Drawing.Color.Linen;
-            this.btnGenerateStats.Enabled = false;
-            this.btnGenerateStats.Location = new System.Drawing.Point(216, 43);
-            this.btnGenerateStats.Name = "btnGenerateStats";
-            this.btnGenerateStats.Size = new System.Drawing.Size(192, 23);
-            this.btnGenerateStats.TabIndex = 88;
-            this.btnGenerateStats.Text = "Reroll Sector Stats";
-            this.btnGenerateStats.UseVisualStyleBackColor = false;
-            this.btnGenerateStats.Click += new System.EventHandler(this.btnGenerateStats_Click);
             // 
             // gbSystemSpread
             // 
@@ -1216,76 +1602,6 @@ namespace Azimuth
             this.rbBasicMusic.Text = "Basic";
             this.rbBasicMusic.UseVisualStyleBackColor = true;
             // 
-            // btnSaveGalaxy
-            // 
-            this.btnSaveGalaxy.BackColor = System.Drawing.Color.Linen;
-            this.btnSaveGalaxy.Location = new System.Drawing.Point(216, 12);
-            this.btnSaveGalaxy.Name = "btnSaveGalaxy";
-            this.btnSaveGalaxy.Size = new System.Drawing.Size(192, 23);
-            this.btnSaveGalaxy.TabIndex = 76;
-            this.btnSaveGalaxy.Text = "Save/Load Galaxy";
-            this.btnSaveGalaxy.UseVisualStyleBackColor = false;
-            this.btnSaveGalaxy.Click += new System.EventHandler(this.btnSaveGalaxy_Click);
-            // 
-            // tblActiveGalaxyStatus
-            // 
-            this.tblActiveGalaxyStatus.ColumnCount = 2;
-            this.tblActiveGalaxyStatus.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 245F));
-            this.tblActiveGalaxyStatus.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tblActiveGalaxyStatus.Controls.Add(this.lblActiveGal, 0, 0);
-            this.tblActiveGalaxyStatus.Controls.Add(this.lblCurGalaxyName, 1, 0);
-            this.tblActiveGalaxyStatus.Location = new System.Drawing.Point(16, 139);
-            this.tblActiveGalaxyStatus.Margin = new System.Windows.Forms.Padding(0);
-            this.tblActiveGalaxyStatus.Name = "tblActiveGalaxyStatus";
-            this.tblActiveGalaxyStatus.RowCount = 1;
-            this.tblActiveGalaxyStatus.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
-            this.tblActiveGalaxyStatus.Size = new System.Drawing.Size(430, 24);
-            this.tblActiveGalaxyStatus.TabIndex = 74;
-            // 
-            // lblActiveGal
-            // 
-            this.lblActiveGal.AutoEllipsis = true;
-            this.lblActiveGal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblActiveGal.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            this.lblActiveGal.ForeColor = System.Drawing.Color.DarkBlue;
-            this.lblActiveGal.Location = new System.Drawing.Point(0, 0);
-            this.lblActiveGal.Margin = new System.Windows.Forms.Padding(0);
-            this.lblActiveGal.Name = "lblActiveGal";
-            this.lblActiveGal.Size = new System.Drawing.Size(245, 24);
-            this.lblActiveGal.TabIndex = 74;
-            this.lblActiveGal.Text = "Installed game galaxy:";
-            this.lblActiveGal.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCurGalaxyName
-            // 
-            this.lblCurGalaxyName.AutoEllipsis = true;
-            this.lblCurGalaxyName.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblCurGalaxyName.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            this.lblCurGalaxyName.ForeColor = System.Drawing.Color.DarkRed;
-            this.lblCurGalaxyName.Location = new System.Drawing.Point(253, 0);
-            this.lblCurGalaxyName.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.lblCurGalaxyName.Name = "lblCurGalaxyName";
-            this.lblCurGalaxyName.Size = new System.Drawing.Size(177, 24);
-            this.lblCurGalaxyName.TabIndex = 75;
-            this.lblCurGalaxyName.Text = "-None-";
-            this.lblCurGalaxyName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblX3SaveGameFolder
-            // 
-            this.lblX3SaveGameFolder.AutoEllipsis = true;
-            this.lblX3SaveGameFolder.BackColor = System.Drawing.Color.Transparent;
-            this.lblX3SaveGameFolder.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblX3SaveGameFolder.LinkBehavior = System.Windows.Forms.LinkBehavior.AlwaysUnderline;
-            this.lblX3SaveGameFolder.LinkColor = System.Drawing.SystemColors.HotTrack;
-            this.lblX3SaveGameFolder.Location = new System.Drawing.Point(18, 118);
-            this.lblX3SaveGameFolder.Name = "lblX3SaveGameFolder";
-            this.lblX3SaveGameFolder.Size = new System.Drawing.Size(438, 16);
-            this.lblX3SaveGameFolder.TabIndex = 72;
-            this.lblX3SaveGameFolder.TabStop = true;
-            this.lblX3SaveGameFolder.Text = "C:\\Users\\...";
-            this.lblX3SaveGameFolder.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.lblX3SaveGameFolder.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.btnX3SaveGameFolder_Click);
-            // 
             // gbMapType
             // 
             this.gbMapType.Controls.Add(this.rbRectMap);
@@ -1318,34 +1634,6 @@ namespace Azimuth
             this.rbSquareMap.TabStop = true;
             this.rbSquareMap.Text = "Square";
             this.rbSquareMap.UseVisualStyleBackColor = true;
-            // 
-            // lblX3RootFolder
-            // 
-            this.lblX3RootFolder.AutoEllipsis = true;
-            this.lblX3RootFolder.BackColor = System.Drawing.Color.Transparent;
-            this.lblX3RootFolder.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblX3RootFolder.LinkBehavior = System.Windows.Forms.LinkBehavior.AlwaysUnderline;
-            this.lblX3RootFolder.LinkColor = System.Drawing.SystemColors.HotTrack;
-            this.lblX3RootFolder.Location = new System.Drawing.Point(18, 84);
-            this.lblX3RootFolder.Name = "lblX3RootFolder";
-            this.lblX3RootFolder.Size = new System.Drawing.Size(438, 16);
-            this.lblX3RootFolder.TabIndex = 68;
-            this.lblX3RootFolder.TabStop = true;
-            this.lblX3RootFolder.Text = "C:\\Mayhem\\";
-            this.lblX3RootFolder.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.lblX3RootFolder.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.btnRootFolder_Click);
-            // 
-            // btnGenerateGates
-            // 
-            this.btnGenerateGates.BackColor = System.Drawing.Color.Linen;
-            this.btnGenerateGates.Enabled = false;
-            this.btnGenerateGates.Location = new System.Drawing.Point(16, 43);
-            this.btnGenerateGates.Name = "btnGenerateGates";
-            this.btnGenerateGates.Size = new System.Drawing.Size(192, 23);
-            this.btnGenerateGates.TabIndex = 66;
-            this.btnGenerateGates.Text = "Regenerate Gates";
-            this.btnGenerateGates.UseVisualStyleBackColor = false;
-            this.btnGenerateGates.Click += new System.EventHandler(this.btnGenerateGates_Click);
             // 
             // gbGateDensity
             // 
@@ -1479,18 +1767,6 @@ namespace Azimuth
             this.rbOrigin.Text = "Origin (1 system per race)";
             this.rbOrigin.UseVisualStyleBackColor = true;
             // 
-            // btnGenerateSystems
-            // 
-            this.btnGenerateSystems.BackColor = System.Drawing.Color.Linen;
-            this.btnGenerateSystems.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnGenerateSystems.Location = new System.Drawing.Point(16, 12);
-            this.btnGenerateSystems.Name = "btnGenerateSystems";
-            this.btnGenerateSystems.Size = new System.Drawing.Size(192, 23);
-            this.btnGenerateSystems.TabIndex = 46;
-            this.btnGenerateSystems.Text = "Generate Sectors";
-            this.btnGenerateSystems.UseVisualStyleBackColor = false;
-            this.btnGenerateSystems.Click += new System.EventHandler(this.btnGenerate_Click);
-            // 
             // gbGalaxyStart
             // 
             this.gbGalaxyStart.Controls.Add(this.rbStandardStart);
@@ -1593,236 +1869,6 @@ namespace Azimuth
             this.rbSaboteurMode.Text = "Saboteur (-20%)";
             this.rbSaboteurMode.UseVisualStyleBackColor = true;
             // 
-            // btnStartGame
-            // 
-            this.btnStartGame.Enabled = false;
-            this.btnStartGame.Image = ((System.Drawing.Image)(resources.GetObject("btnStartGame.Image")));
-            this.btnStartGame.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnStartGame.Name = "btnStartGame";
-            this.btnStartGame.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
-            this.btnStartGame.Size = new System.Drawing.Size(85, 22);
-            this.btnStartGame.Text = "Start Game";
-            this.btnStartGame.ToolTipText = "Launch X3: Albion Prelude from the selected Mayhem installation";
-            this.btnStartGame.Click += new System.EventHandler(this.btnStartGame_Click);
-            // 
-            // btnConfig
-            // 
-            this.btnConfig.Image = ((System.Drawing.Image)(resources.GetObject("btnConfig.Image")));
-            this.btnConfig.Name = "btnConfig";
-            this.btnConfig.Size = new System.Drawing.Size(72, 22);
-            this.btnConfig.Text = "Config";
-            this.btnConfig.ToolTipText = "Edit Mayhem game settings in the 9972 and 9973 configuration files";
-            // 
-            this.btnConfig.Click += new System.EventHandler(this.btnConfig_Click);
-            // 
-            // toolStrip1
-            // 
-            this.toolStrip1.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
-            this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.btnShowMap,
-            this.btnShowTerran,
-            this.btnShowSectorStats,
-            this.btnShowSectorNames,
-            this.toolStripSeparatorEditors,
-            this.btnLaunchWeaponsEditor,
-            this.btnConfig,
-            this.btnStartGame,
-            this.toolStripSeparatorFind,
-            this.lblFindCaption,
-            this.txtFindSector,
-            this.btnFindNext,
-            this.lblFindStatus,
-            this.btnExportPng,
-            this.lblWarning,
-            this.lblSectorCount,
-            this.btnHelpMenu});
-            this.toolStrip1.Location = new System.Drawing.Point(0, 0);
-            this.toolStrip1.Name = "toolStrip1";
-            this.toolStrip1.Size = new System.Drawing.Size(1514, 25);
-            this.toolStrip1.TabIndex = 26;
-            this.toolStrip1.Text = "toolStrip1";
-            // 
-            // btnShowMap
-            // 
-            this.btnShowMap.Checked = true;
-            this.btnShowMap.CheckOnClick = true;
-            this.btnShowMap.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.btnShowMap.Image = ((System.Drawing.Image)(resources.GetObject("btnShowMap.Image")));
-            this.btnShowMap.Name = "btnShowMap";
-            this.btnShowMap.Size = new System.Drawing.Size(83, 22);
-            this.btnShowMap.Text = "Show Map";
-            this.btnShowMap.ToolTipText = "Show or hide the map preview without changing galaxy data";
-            this.btnShowMap.Click += new System.EventHandler(this.btnShowMap_Click);
-            // 
-            // btnShowTerran
-            // 
-            this.btnShowTerran.Image = ((System.Drawing.Image)(resources.GetObject("btnShowTerran.Image")));
-            this.btnShowTerran.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnShowTerran.Name = "btnShowTerran";
-            this.btnShowTerran.Size = new System.Drawing.Size(59, 22);
-            this.btnShowTerran.Text = "Terran";
-            this.btnShowTerran.ToolTipText = "Highlight sectors with Terran Memory";
-            this.btnShowTerran.Click += new System.EventHandler(this.btnShowTerran_Click);
-            // 
-            // btnShowSectorStats
-            // 
-            this.btnShowSectorStats.Image = ((System.Drawing.Image)(resources.GetObject("btnShowSectorStats.Image")));
-            this.btnShowSectorStats.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnShowSectorStats.Name = "btnShowSectorStats";
-            this.btnShowSectorStats.Size = new System.Drawing.Size(52, 22);
-            this.btnShowSectorStats.Text = "Stats";
-            this.btnShowSectorStats.ToolTipText = "Show population and station support stats";
-            this.btnShowSectorStats.Click += new System.EventHandler(this.btnShowSectorStats_Click);
-            // 
-            // btnShowSectorNames
-            // 
-            this.btnShowSectorNames.Image = ((System.Drawing.Image)(resources.GetObject("btnShowSectorNames.Image")));
-            this.btnShowSectorNames.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnShowSectorNames.Name = "btnShowSectorNames";
-            this.btnShowSectorNames.Size = new System.Drawing.Size(100, 22);
-            this.btnShowSectorNames.Text = "Sector Names";
-            this.btnShowSectorNames.ToolTipText = "Show sector names on the galaxy map";
-            this.btnShowSectorNames.Click += new System.EventHandler(this.btnShowSectorNames_Click);
-            // 
-            // toolStripSeparatorEditors
-            // 
-            this.toolStripSeparatorEditors.Name = "toolStripSeparatorEditors";
-            this.toolStripSeparatorEditors.Size = new System.Drawing.Size(6, 25);
-            // 
-            // btnLaunchWeaponsEditor
-            // 
-            this.btnLaunchWeaponsEditor.Image = ((System.Drawing.Image)(resources.GetObject("btnLaunchWeaponsEditor.Image")));
-            this.btnLaunchWeaponsEditor.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnLaunchWeaponsEditor.Name = "btnLaunchWeaponsEditor";
-            this.btnLaunchWeaponsEditor.Size = new System.Drawing.Size(130, 22);
-            this.btnLaunchWeaponsEditor.Text = "Ships and Weapons";
-            this.btnLaunchWeaponsEditor.ToolTipText = "Randomize ship and weapon stats";
-            this.btnLaunchWeaponsEditor.Click += new System.EventHandler(this.btnLaunchWeaponsEditor_Click);
-            // 
-            // toolStripSeparatorFind
-            // 
-            this.toolStripSeparatorFind.Name = "toolStripSeparatorFind";
-            this.toolStripSeparatorFind.Size = new System.Drawing.Size(6, 25);
-            // 
-            // lblFindCaption
-            // 
-            this.lblFindCaption.Name = "lblFindCaption";
-            this.lblFindCaption.Size = new System.Drawing.Size(33, 22);
-            this.lblFindCaption.Text = "Find:";
-            // 
-            // txtFindSector
-            // 
-            this.txtFindSector.AutoSize = false;
-            this.txtFindSector.Enabled = false;
-            this.txtFindSector.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.txtFindSector.Name = "txtFindSector";
-            this.txtFindSector.Size = new System.Drawing.Size(155, 25);
-            this.txtFindSector.ToolTipText = "Search current galaxy by sector name (partial names supported)";
-            this.txtFindSector.KeyDown += new System.Windows.Forms.KeyEventHandler(this.SectorSearch_KeyDown);
-            this.txtFindSector.TextChanged += new System.EventHandler(this.txtFindSector_TextChanged);
-            // 
-            // btnFindNext
-            // 
-            this.btnFindNext.Enabled = false;
-            this.btnFindNext.Name = "btnFindNext";
-            this.btnFindNext.Size = new System.Drawing.Size(62, 22);
-            this.btnFindNext.Text = "Find Next";
-            this.btnFindNext.ToolTipText = "Find the next matching sector (Enter also works)";
-            this.btnFindNext.Click += new System.EventHandler(this.btnFindNext_Click);
-            // 
-            // lblFindStatus
-            // 
-            this.lblFindStatus.Name = "lblFindStatus";
-            this.lblFindStatus.Size = new System.Drawing.Size(0, 22);
-            // 
-            // btnExportPng
-            // 
-            this.btnExportPng.Enabled = false;
-            this.btnExportPng.Name = "btnExportPng";
-            this.btnExportPng.Size = new System.Drawing.Size(72, 22);
-            this.btnExportPng.Text = "Export PNG";
-            this.btnExportPng.ToolTipText = "Export the complete galaxy map as a PNG image";
-            this.btnExportPng.Click += new System.EventHandler(this.btnExportPng_Click);
-            // 
-            // lblWarning
-            // 
-            this.lblWarning.AutoSize = false;
-            this.lblWarning.ForeColor = System.Drawing.Color.DarkRed;
-            this.lblWarning.Name = "lblWarning";
-            this.lblWarning.Size = new System.Drawing.Size(180, 22);
-            // 
-            // lblSectorCount
-            // 
-            this.lblSectorCount.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
-            this.lblSectorCount.Name = "lblSectorCount";
-            this.lblSectorCount.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
-            this.lblSectorCount.Size = new System.Drawing.Size(0, 22);
-            this.lblSectorCount.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // btnHelpMenu
-            // 
-            this.btnHelpMenu.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
-            this.btnHelpMenu.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.btnHelpMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.miLanguage,
-            this.miLanguageSeparator,
-            this.miUserGuide,
-            this.miReleaseNotes,
-            this.miAboutAzimuth});
-            this.btnHelpMenu.Name = "btnHelpMenu";
-            this.btnHelpMenu.Size = new System.Drawing.Size(45, 22);
-            this.btnHelpMenu.Text = "Help";
-            this.btnHelpMenu.Click += new System.EventHandler(this.btnHelpMenu_Click);
-            // 
-            // miLanguage
-            // 
-            this.miLanguage.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.miLanguageEnglish,
-            this.miLanguageRussian});
-            this.miLanguage.Name = "miLanguage";
-            this.miLanguage.Size = new System.Drawing.Size(155, 22);
-            this.miLanguage.Text = "Language";
-            // 
-            // miLanguageEnglish
-            // 
-            this.miLanguageEnglish.Checked = true;
-            this.miLanguageEnglish.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.miLanguageEnglish.Name = "miLanguageEnglish";
-            this.miLanguageEnglish.Size = new System.Drawing.Size(119, 22);
-            this.miLanguageEnglish.Text = "English";
-            // 
-            // miLanguageRussian
-            // 
-            this.miLanguageRussian.Name = "miLanguageRussian";
-            this.miLanguageRussian.Size = new System.Drawing.Size(119, 22);
-            this.miLanguageRussian.Text = "Русский";
-            // 
-            // miLanguageSeparator
-            // 
-            this.miLanguageSeparator.Name = "miLanguageSeparator";
-            this.miLanguageSeparator.Size = new System.Drawing.Size(152, 6);
-            // 
-            // miUserGuide
-            // 
-            this.miUserGuide.Name = "miUserGuide";
-            this.miUserGuide.Size = new System.Drawing.Size(155, 22);
-            this.miUserGuide.Text = "User Guide";
-            this.miUserGuide.Click += new System.EventHandler(this.btnHelpMain_Click);
-            // 
-            // miReleaseNotes
-            // 
-            this.miReleaseNotes.Name = "miReleaseNotes";
-            this.miReleaseNotes.Size = new System.Drawing.Size(155, 22);
-            this.miReleaseNotes.Text = "Release Notes";
-            this.miReleaseNotes.Click += new System.EventHandler(this.miReleaseNotes_Click);
-            // 
-            // miAboutAzimuth
-            // 
-            this.miAboutAzimuth.Name = "miAboutAzimuth";
-            this.miAboutAzimuth.Size = new System.Drawing.Size(155, 22);
-            this.miAboutAzimuth.Text = "About Azimuth";
-            this.miAboutAzimuth.Click += new System.EventHandler(this.btnAbout_Click);
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1843,6 +1889,9 @@ namespace Azimuth
             this.splitContainer1.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).EndInit();
             this.splitContainer1.ResumeLayout(false);
+            this.tblActiveGalaxyStatus.ResumeLayout(false);
+            this.toolStrip1.ResumeLayout(false);
+            this.toolStrip1.PerformLayout();
             this.gbMapOptions.ResumeLayout(false);
             this.gbMapOptions.PerformLayout();
             this.gbMapLevels.ResumeLayout(false);
@@ -1862,7 +1911,6 @@ namespace Azimuth
             this.gbRelations.PerformLayout();
             this.gbMusic.ResumeLayout(false);
             this.gbMusic.PerformLayout();
-            this.tblActiveGalaxyStatus.ResumeLayout(false);
             this.gbMapType.ResumeLayout(false);
             this.gbMapType.PerformLayout();
             this.gbGateDensity.ResumeLayout(false);
@@ -1875,8 +1923,6 @@ namespace Azimuth
             this.gbGalaxyStart.PerformLayout();
             this.gbChallenge.ResumeLayout(false);
             this.gbChallenge.PerformLayout();
-            this.toolStrip1.ResumeLayout(false);
-            this.toolStrip1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -1887,61 +1933,61 @@ namespace Azimuth
         private System.Windows.Forms.RichTextBox rtb1;
         private System.Windows.Forms.SplitContainer splitContainer1;
         private System.Windows.Forms.Button btnGenerateGates;
-        private System.Windows.Forms.GroupBox gbGateDensity;
-        private System.Windows.Forms.RadioButton rbHighGateDensity;
-        private System.Windows.Forms.RadioButton rbLowGateDensity;
-        private System.Windows.Forms.GroupBox gbGalaxySize;
-        private System.Windows.Forms.RadioButton rbLargeGalaxy;
-        private System.Windows.Forms.RadioButton rbMediumGalaxy;
-        private System.Windows.Forms.RadioButton rbSmallGalaxy;
+        private Azimuth.ThemeGroupBox gbGateDensity;
+        private Azimuth.ThemeRadioButton rbHighGateDensity;
+        private Azimuth.ThemeRadioButton rbLowGateDensity;
+        private Azimuth.ThemeGroupBox gbGalaxySize;
+        private Azimuth.ThemeRadioButton rbLargeGalaxy;
+        private Azimuth.ThemeRadioButton rbMediumGalaxy;
+        private Azimuth.ThemeRadioButton rbSmallGalaxy;
         private System.Windows.Forms.Label lblTeladiSpread;
-        private System.Windows.Forms.NumericUpDown udTeladi;
+        private Azimuth.ThemeNumericUpDown udTeladi;
         private System.Windows.Forms.Label lblParanidSpread;
-        private System.Windows.Forms.NumericUpDown udParanid;
+        private Azimuth.ThemeNumericUpDown udParanid;
         private System.Windows.Forms.Label lblSplitSpread;
-        private System.Windows.Forms.NumericUpDown udSplit;
+        private Azimuth.ThemeNumericUpDown udSplit;
         private System.Windows.Forms.Label lblBoronSpread;
-        private System.Windows.Forms.NumericUpDown udBoron;
-        private System.Windows.Forms.GroupBox gbExpansion;
-        private System.Windows.Forms.RadioButton rbAdvanced;
-        private System.Windows.Forms.RadioButton rbAverage;
-        private System.Windows.Forms.RadioButton rbEarly;
-        private System.Windows.Forms.RadioButton rbOrigin;
+        private Azimuth.ThemeNumericUpDown udBoron;
+        private Azimuth.ThemeGroupBox gbExpansion;
+        private Azimuth.ThemeRadioButton rbAdvanced;
+        private Azimuth.ThemeRadioButton rbAverage;
+        private Azimuth.ThemeRadioButton rbEarly;
+        private Azimuth.ThemeRadioButton rbOrigin;
         private System.Windows.Forms.Label lblArgonSpread;
-        private System.Windows.Forms.NumericUpDown udArgon;
-        private System.Windows.Forms.CheckBox cbLimitedEnclaves;
-        private System.Windows.Forms.CheckBox cbClusteredXenon;
-        private System.Windows.Forms.GroupBox gbGalaxyStart;
-        private System.Windows.Forms.GroupBox gbChallenge;
-        private System.Windows.Forms.RadioButton rbStandardStart;
-        private System.Windows.Forms.GroupBox gbMapOptions;
-        private System.Windows.Forms.GroupBox gbMapLevels;
-        private System.Windows.Forms.TrackBar xenonSlider;
+        private Azimuth.ThemeNumericUpDown udArgon;
+        private Azimuth.ThemeCheckBox cbLimitedEnclaves;
+        private Azimuth.ThemeCheckBox cbClusteredXenon;
+        private Azimuth.ThemeGroupBox gbGalaxyStart;
+        private Azimuth.ThemeGroupBox gbChallenge;
+        private Azimuth.ThemeRadioButton rbStandardStart;
+        private Azimuth.ThemeGroupBox gbMapOptions;
+        private Azimuth.ThemeGroupBox gbMapLevels;
+        private Azimuth.ThemeTrackBar xenonSlider;
         private System.Windows.Forms.Label xenonLabel;
-        private System.Windows.Forms.TrackBar voidSlider;
+        private Azimuth.ThemeTrackBar voidSlider;
         private System.Windows.Forms.Label voidLabel;
-        private System.Windows.Forms.CheckBox cbClusteredVoids;
+        private Azimuth.ThemeCheckBox cbClusteredVoids;
         private System.Windows.Forms.Button btnGenerateSystems;
         private System.Windows.Forms.LinkLabel lblX3RootFolder;
         private System.Windows.Forms.FolderBrowserDialog folderBrowserDialog1;
-        private System.Windows.Forms.GroupBox gbMapType;
-        private System.Windows.Forms.RadioButton rbRectMap;
-        private System.Windows.Forms.RadioButton rbSquareMap;
+        private Azimuth.ThemeGroupBox gbMapType;
+        private Azimuth.ThemeRadioButton rbRectMap;
+        private Azimuth.ThemeRadioButton rbSquareMap;
         private System.Windows.Forms.LinkLabel lblX3SaveGameFolder;
         private System.Windows.Forms.Button btnSaveGalaxy;
         private System.Windows.Forms.TableLayoutPanel tblActiveGalaxyStatus;
         private System.Windows.Forms.Label lblCurGalaxyName;
         private System.Windows.Forms.Label lblActiveGal;
-        private System.Windows.Forms.GroupBox gbMusic;
-        private System.Windows.Forms.RadioButton rbLitcubeMusic;
-        private System.Windows.Forms.RadioButton rbBasicMusic;
-        private System.Windows.Forms.CheckBox cbUseParticles;
+        private Azimuth.ThemeGroupBox gbMusic;
+        private Azimuth.ThemeRadioButton rbLitcubeMusic;
+        private Azimuth.ThemeRadioButton rbBasicMusic;
+        private Azimuth.ThemeCheckBox cbUseParticles;
         private System.Windows.Forms.Label lblFog;
-        private System.Windows.Forms.TrackBar tbFog;
-        private System.Windows.Forms.RadioButton rbSaboteurMode;
-        private System.Windows.Forms.CheckBox chkShowRelations;
+        private Azimuth.ThemeTrackBar tbFog;
+        private Azimuth.ThemeRadioButton rbSaboteurMode;
+        private Azimuth.ThemeCheckBox chkShowRelations;
         private System.Windows.Forms.Label lblGeneratedModifier;
-        private System.Windows.Forms.GroupBox gbRelations;
+        private Azimuth.ThemeGroupBox gbRelations;
         private System.Windows.Forms.Label label39;
         private System.Windows.Forms.Label label41;
         private System.Windows.Forms.Label label42;
@@ -1972,20 +2018,20 @@ namespace Azimuth
         private System.Windows.Forms.Label lblTeladi2;
         private System.Windows.Forms.Label lblSplit2;
         private System.Windows.Forms.Label lblParanid2;
-        private System.Windows.Forms.GroupBox gbSystemSpread;
+        private Azimuth.ThemeGroupBox gbSystemSpread;
         private System.Windows.Forms.Button btnGenerateStats;
         private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.Label lblMayhemSave;
         private System.Windows.Forms.Label lblMayhemRoot;
-        private System.Windows.Forms.RadioButton rbAllMusic;
+        private Azimuth.ThemeRadioButton rbAllMusic;
         private System.Windows.Forms.ToolStripButton btnConfig;
         private System.Windows.Forms.ToolStrip toolStrip1;
         private System.Windows.Forms.ToolStripButton btnShowMap;
         private System.Windows.Forms.ToolStripButton btnShowTerran;
         private System.Windows.Forms.ToolStripButton btnShowSectorStats;
-        private System.Windows.Forms.RadioButton rbChaoticStart;
-        private System.Windows.Forms.RadioButton rbPeacefulStart;
-        private System.Windows.Forms.NumericUpDown udTerran;
+        private Azimuth.ThemeRadioButton rbChaoticStart;
+        private Azimuth.ThemeRadioButton rbPeacefulStart;
+        private Azimuth.ThemeNumericUpDown udTerran;
         private System.Windows.Forms.Label lblTerranSpread;
         private System.Windows.Forms.Label lblTerran1;
         private System.Windows.Forms.Label lblTerran2;
@@ -2002,14 +2048,19 @@ namespace Azimuth
         private System.Windows.Forms.ToolStripButton btnLaunchWeaponsEditor;
         private System.Windows.Forms.ToolStripLabel lblWarning;
         private System.Windows.Forms.Button btnCustomMusic;
-        private System.Windows.Forms.RadioButton rbCustom;
+        private Azimuth.ThemeRadioButton rbCustom;
         private System.Windows.Forms.ToolStripDropDownButton btnHelpMenu;
+        private System.Windows.Forms.ToolStripMenuItem miAppearance;
+        private System.Windows.Forms.ToolStripMenuItem miResetGenerationPreferences;
+        private System.Windows.Forms.ToolStripMenuItem miThemeLight;
+        private System.Windows.Forms.ToolStripMenuItem miThemeDark;
+        private System.Windows.Forms.ToolStripMenuItem miThemeSystem;
         private System.Windows.Forms.ToolStripMenuItem miLanguage;
         private System.Windows.Forms.ToolStripMenuItem miLanguageEnglish;
         private System.Windows.Forms.ToolStripMenuItem miLanguageRussian;
         private System.Windows.Forms.ToolStripSeparator miLanguageSeparator;
-        private System.Windows.Forms.RadioButton rbExtraStats;
-        private System.Windows.Forms.RadioButton rbNoModifier;
+        private Azimuth.ThemeRadioButton rbExtraStats;
+        private Azimuth.ThemeRadioButton rbNoModifier;
         private System.Windows.Forms.ToolStripMenuItem miReleaseNotes;
         private System.Windows.Forms.ToolStripMenuItem miUserGuide;
         private System.Windows.Forms.ToolStripMenuItem miAboutAzimuth;

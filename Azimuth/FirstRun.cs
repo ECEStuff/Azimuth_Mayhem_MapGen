@@ -17,6 +17,7 @@ namespace Azimuth
         public FirstRun()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
             X3Utils.SetControlChildrenText(this);
             Text = X3Utils.Ui("FirstRun.Title");
         }

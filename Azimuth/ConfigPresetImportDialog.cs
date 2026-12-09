@@ -7,6 +7,7 @@ namespace Azimuth
         public ConfigPresetImportDialog()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
         }
 
         internal bool ResetBeforeImport => resetMode.Checked;

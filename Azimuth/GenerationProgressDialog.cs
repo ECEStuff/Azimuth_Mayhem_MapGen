@@ -25,6 +25,7 @@ namespace Azimuth
             cancel = new Button { Left = 410, Top = 98, Text = X3Utils.Ui("Edit.Cancel") };
             cancel.Click += (s, e) => CancelSearch();
             Controls.AddRange(new Control[] { status, progress, cancel });
+            ThemeManager.Attach(this);
         }
         protected override async void OnShown(EventArgs e)
         {

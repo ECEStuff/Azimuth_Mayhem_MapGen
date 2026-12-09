@@ -79,6 +79,45 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ActiveToolStripRenderer.cs" />
+    <Compile Include="AppearanceMode.cs" />
+    <Compile Include="ThemePalette.cs" />
+    <Compile Include="ThemeComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeChoicePainter.cs" />
+    <Compile Include="ThemeCheckBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeRadioButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeTrackBar.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeNumericUpDown.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeToolStripComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeTabControl.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeGroupBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ThemeControlBorder.cs" />
+    <Compile Include="AboutDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AboutDialog.Designer.cs">
+      <DependentUpon>AboutDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ThemeManager.cs" />
+    <Compile Include="ThemeFormState.cs" />
+    <Compile Include="ThemeStripColors.cs" />
+    <Compile Include="ThemeStripRenderer.cs" />
+    <Compile Include="ThemeWindowFrame.cs" />
     <Compile Include="FormattedToolTip.cs" />
     <Compile Include="GameConfigEditor.cs">
       <SubType>Form</SubType>
@@ -103,6 +142,16 @@
     </Compile>
     <Compile Include="GameConfigFile.cs" />
     <Compile Include="ConfigDefaultResolver.cs" />
+    <Compile Include="ApplicationSettings.cs" />
+    <Compile Include="GenerationPreferences.cs" />
+    <Compile Include="ConfigReferenceStore.cs" />
+    <Compile Include="ConfigResourceLanguages.cs" />
+    <Compile Include="ConfigLanguageDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ConfigLanguageDialog.Designer.cs">
+      <DependentUpon>ConfigLanguageDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="BodGen.cs" />
     <Compile Include="CustomMusic.cs">
       <SubType>Form</SubType>
@@ -186,6 +235,9 @@
     <Compile Include="X3Special.cs" />
     <Compile Include="X3Sun.cs" />
     <Compile Include="X3Utils.cs" />
+    <EmbeddedResource Include="AboutDialog.resx">
+      <DependentUpon>AboutDialog.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="GameConfigEditor.resx">
       <DependentUpon>GameConfigEditor.cs</DependentUpon>
     </EmbeddedResource>
@@ -269,6 +321,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Icons\Azimuth.ico" />
+    <Content Include="Icons\CustomMusic.ico" />
     <Content Include="Design.txt" />
     <EmbeddedResource Include="HelpCustomMusic.txt">
       <LogicalName>Azimuth.HelpCustomMusic.txt</LogicalName>
@@ -288,14 +341,14 @@
     <Content Include="LICENSE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="LICENSE_Newtonsoft.Json.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="ReadMe.txt" />
     <Content Include="ReleaseNotes.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="ReleaseNotes_07.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Settings.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="TBullets.txt">

@@ -19,6 +19,7 @@ namespace Azimuth
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             X3Utils.LoadLocalization();
+            ThemeManager.Start();
             Application.Run(new Form1());
         }
     }

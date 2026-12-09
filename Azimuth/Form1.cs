@@ -46,19 +46,29 @@ namespace Azimuth
         private X3Sector m_HoveredSector;
 
         private int configuredXenonPercent = GalaxySettings.MinXenonPercent;
+        // Persist deliberate generation choices, not startup or loaded galaxy values.
+        private bool rememberPreferenceChanges;
+        private bool standardClusteredXenon;
+        private readonly GenerationPreferences generationPreferences = new GenerationPreferences(ApplicationSettings.Current);
+        private readonly List<Action> restoreGenerationControls = new List<Action>();
 
         public Form1()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
             voidSlider.ValueChanged += UpdateVoidPreview;
             xenonSlider.ValueChanged += UpdateXenonPreview;
+            voidSlider.ValueChanged += RememberGenerationSlider;
+            xenonSlider.ValueChanged += RememberGenerationSlider;
             rbStandardStart.CheckedChanged += GalaxyStartChanged;
             rbPeacefulStart.CheckedChanged += GalaxyStartChanged;
             rbChaoticStart.CheckedChanged += GalaxyStartChanged;
             foreach (var option in new[] { rbSmallGalaxy, rbMediumGalaxy, rbLargeGalaxy, rbSquareMap, rbRectMap })
                 option.CheckedChanged += UpdateVoidPreview;
+            BindGenerationPreferences();
             pictureBox1.MouseClick += MapCellMouseClick;
             toolStrip1.Renderer = new ActiveToolStripRenderer();
+            UpdateAppearanceMenu();
 
             FormattedToolTip.Configure(toolTip1);
 
@@ -269,11 +279,14 @@ namespace Azimuth
         private void Form1_Shown(object sender, EventArgs e)
         {
             m_Generator.OnMessage += Message;
+            try { generationPreferences.Initialize(X3Utils.GetUiLanguage()); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Message("Settings.txt: " + ex.Message);
+            }
             m_CurX3MusicFolder = X3Utils.GetSetting("X3Music").Trim();
 
-            // Remember the folder, but do not automatically select Custom Music.
-            // Custom Music is available only when a valid folder has been configured.
-            rbCustom.Enabled = Directory.Exists(m_CurX3MusicFolder);
+            // Validate the remembered music selection after resolving the game root.
 
             if (m_CurSaveGameFolder == string.Empty)
             {
@@ -338,22 +351,166 @@ namespace Azimuth
             LayoutSectorStatModifierOptions();
             LayoutRelationsGrid();
 
-            // Apply the initial Show Race Relations checkbox state.
+            chkShowRelations.Checked = ApplicationSettings.Current.Get("ShowRaceRelations") == "1";
             chkShowRelations_CheckedChanged(chkShowRelations, EventArgs.Empty);
-
-            int configured;
-
-            if (int.TryParse(X3Utils.GetSetting("EmptySpacePercent"), out configured) && configured >= 15 && configured <= 50)
-                voidSlider.Value = configured;
-            X3Utils.EnsureSetting("XenonPercent", "");
-            if (int.TryParse(X3Utils.GetSetting("XenonPercent"), out configured))
-                configuredXenonPercent = GalaxySettings.ResolveXenonPercent(configured, GalaxySettings.MinXenonPercent);
-            xenonSlider.Value = configuredXenonPercent;
+            ApplyGenerationPreferences();
+            rememberPreferenceChanges = true;
             UpdateXenonPreview(this, EventArgs.Empty);
             UpdateVoidPreview(this, EventArgs.Empty);
             UpdateRelationsGrid();
             EnableButtons();
 
+        }
+
+        private void RememberGenerationSlider(object sender, EventArgs e)
+        {
+            if (!rememberPreferenceChanges) return;
+
+            var slider = (TrackBar)sender;
+            string key = slider == voidSlider ? "EmptySpacePercent" : "XenonPercent";
+            if (slider == xenonSlider) configuredXenonPercent = slider.Value;
+            SaveGenerationPreference(key, slider.Value);
+        }
+
+        private void SaveGenerationPreference(string key, int value)
+        {
+            SaveGenerationPreference(key, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        private void SaveGenerationPreference(string key, string value)
+        {
+            if (!rememberPreferenceChanges) return;
+            try { generationPreferences.Set(key, value); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Message("Settings.txt (" + key + "): " + ex.Message);
+            }
+        }
+
+        private void BindGenerationPreferences()
+        {
+            BindChoice("GalaxyStart", new[] { "Standard", "Peaceful", "Chaotic" }, rbStandardStart, rbPeacefulStart, rbChaoticStart);
+            BindChoice("GalaxyExpansion", new[] { "Origin", "Early", "Average", "Advanced" }, rbOrigin, rbEarly, rbAverage, rbAdvanced);
+            BindChoice("SectorStatModifier", new[] { "Normal", "ExtraStats", "Saboteur" }, rbNoModifier, rbExtraStats, rbSaboteurMode);
+            BindChoice("GalaxySize", new[] { "Small", "Medium", "Large" }, rbSmallGalaxy, rbMediumGalaxy, rbLargeGalaxy);
+            BindChoice("GateDensity", new[] { "Low", "High" }, rbLowGateDensity, rbHighGateDensity);
+            BindChoice("MapType", new[] { "Square", "Rectangular" }, rbSquareMap, rbRectMap);
+            BindChoice("MusicSelection", new[] { "Basic", "Litcube", "All", "Custom" }, rbBasicMusic, rbLitcubeMusic, rbAllMusic, rbCustom);
+            BindCheck("ClusteredVoids", cbClusteredVoids);
+            BindCheck("LimitedEnclaves", cbLimitedEnclaves);
+            BindCheck("UseParticles", cbUseParticles);
+            // Peaceful and Chaotic force the checkbox, but do not change the Standard preference.
+            cbClusteredXenon.CheckedChanged += (sender, e) =>
+            {
+                if (!rememberPreferenceChanges || !rbStandardStart.Checked || !cbClusteredXenon.Enabled) return;
+                standardClusteredXenon = cbClusteredXenon.Checked;
+                SaveGenerationPreference("ClusteredXenon", standardClusteredXenon ? "1" : "0");
+            };
+            BindSpread("ArgonSpread", udArgon);
+            BindSpread("BoronSpread", udBoron);
+            BindSpread("SplitSpread", udSplit);
+            BindSpread("ParanidSpread", udParanid);
+            BindSpread("TeladiSpread", udTeladi);
+            BindSpread("TerranSpread", udTerran);
+            chkShowRelations.CheckedChanged += (sender, e) =>
+            {
+                if (!rememberPreferenceChanges) return;
+                try { ApplicationSettings.Current.Set("ShowRaceRelations", chkShowRelations.Checked ? "1" : "0"); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                { Message("Settings.txt (ShowRaceRelations): " + ex.Message); }
+            };
+        }
+
+        private void BindChoice(string key, string[] values, params RadioButton[] buttons)
+        {
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                RadioButton button = buttons[i];
+                string value = values[i];
+                button.CheckedChanged += (sender, e) =>
+                {
+                    if (button.Checked) SaveGenerationPreference(key, value);
+                };
+            }
+            restoreGenerationControls.Add(() =>
+            {
+                string value = generationPreferences.Get(key);
+                if (key == "MusicSelection" && value == "Custom" && !rbCustom.Enabled) value = "Litcube";
+                buttons[Array.IndexOf(values, value)].Checked = true;
+            });
+        }
+
+        private void BindCheck(string key, CheckBox check)
+        {
+            check.CheckedChanged += (sender, e) => SaveGenerationPreference(key, check.Checked ? "1" : "0");
+            restoreGenerationControls.Add(() => check.Checked = generationPreferences.GetBool(key));
+        }
+
+        private void BindSpread(string key, NumericUpDown number)
+        {
+            number.ValueChanged += (sender, e) => SaveGenerationPreference(key, (int)number.Value);
+            restoreGenerationControls.Add(() => number.Value = generationPreferences.GetInt(key));
+        }
+
+        // A remembered custom folder must still contain eligible, unique tracks already imported into this installation. Never import files at startup.
+        private bool CanRestoreCustomMusic()
+        {
+            if (!Directory.Exists(m_CurX3MusicFolder) || !Directory.Exists(m_CurX3RootFolder)) return false;
+            try
+            {
+                var ids = new HashSet<int>();
+                foreach (string file in Directory.GetFiles(m_CurX3MusicFolder, "*.mp3"))
+                {
+                    string name = X3Utils.Transmute(Path.GetFileNameWithoutExtension(file));
+                    if (!X3Utils.IsSectorMusicTrack(name) || !ids.Add(int.Parse(name)) ||
+                        !File.Exists(Path.Combine(m_CurX3RootFolder, "soundtrack", name + ".mp3"))) return false;
+                }
+                return ids.Count >= 10;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
+            { return false; }
+        }
+
+        // Call only when no galaxy is loaded. Restoring the UI is not a user edit.
+        private void ApplyGenerationPreferences()
+        {
+            bool previous = rememberPreferenceChanges;
+            rememberPreferenceChanges = false;
+            try
+            {
+                rbCustom.Enabled = CanRestoreCustomMusic();
+                standardClusteredXenon = generationPreferences.GetBool("ClusteredXenon");
+                foreach (Action restore in restoreGenerationControls) restore();
+                cbClusteredXenon.Enabled = rbStandardStart.Checked;
+                cbClusteredXenon.Checked = rbChaoticStart.Checked || (rbStandardStart.Checked && standardClusteredXenon);
+                voidSlider.Value = generationPreferences.GetInt("EmptySpacePercent");
+                configuredXenonPercent = generationPreferences.GetInt("XenonPercent");
+                xenonSlider.Value = configuredXenonPercent;
+                int fogPercent = generationPreferences.GetInt("FogPercent");
+                tbFog.Value = fogPercent / 25;
+                X3Galaxy.Instance.GalaxyCreationSettings.FogLevelPercent = fogPercent;
+                UpdateXenonPreview(this, EventArgs.Empty);
+                UpdateVoidPreview(this, EventArgs.Empty);
+            }
+            finally { rememberPreferenceChanges = previous; }
+        }
+
+        private void miResetGenerationPreferences_Click(object sender, EventArgs e)
+        {
+            bool loaded = X3Galaxy.Instance.Sectors.Count > 0;
+            string prompt = X3Utils.Ui(loaded ? "Form1.ResetGenerationLoaded" : "Form1.ResetGenerationConfirm");
+            if (MessageBox.Show(this, prompt, miResetGenerationPreferences.Text,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try
+            {
+                generationPreferences.Reset();
+                configuredXenonPercent = generationPreferences.GetInt("XenonPercent");
+                if (!loaded) ApplyGenerationPreferences();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, ex.Message, miResetGenerationPreferences.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void UpdateXenonPreview(object sender, EventArgs e)
@@ -454,6 +611,26 @@ namespace Azimuth
             miLanguageRussian.Checked = current == "07";
             miLanguageEnglish.Click += (sender, e) => SelectUiLanguage("44");
             miLanguageRussian.Click += (sender, e) => SelectUiLanguage("07");
+        }
+
+        private void UpdateAppearanceMenu()
+        {
+            miThemeLight.Checked = ThemeManager.Mode == AppearanceMode.Light;
+            miThemeDark.Checked = ThemeManager.Mode == AppearanceMode.Dark;
+            miThemeSystem.Checked = ThemeManager.Mode == AppearanceMode.System;
+        }
+
+        private void AppearanceMenu_Click(object sender, EventArgs e)
+        {
+            AppearanceMode mode = sender == miThemeDark ? AppearanceMode.Dark
+                : sender == miThemeSystem ? AppearanceMode.System : AppearanceMode.Light;
+            try { ThemeManager.Select(mode); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, X3Utils.Ui("Form1.ThemeSaveFailed", ex.Message),
+                    X3Utils.Ui("Form1.miAppearance"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            UpdateAppearanceMenu();
         }
 
         private void SelectUiLanguage(string language)
@@ -591,8 +768,8 @@ namespace Azimuth
 
             // A missing galaxy is neutral, not a failed operation.
             string galaxyName = lblCurGalaxyName.Text;
-            lblCurGalaxyName.ForeColor = string.IsNullOrWhiteSpace(galaxyName) ||
-                galaxyName == "-None-" ? Color.DimGray : Color.DarkRed;
+            ThemeManager.SetForeground(lblCurGalaxyName, string.IsNullOrWhiteSpace(galaxyName) ||
+                galaxyName == "-None-" ? Color.DimGray : Color.DarkRed);
             toolTip1.SetToolTip(lblCurGalaxyName, galaxyName);
         }
 
@@ -876,12 +1053,12 @@ namespace Azimuth
             if (problems.Count > 0)
             {
                 lblWarning.Text = Localize("{Map.Invalid}", "INVALID: {0}", string.Join("; ", problems));
-                lblWarning.ForeColor = Color.DarkRed;
+                ThemeManager.SetForeground(lblWarning, Color.DarkRed);
             }
             else
             {
                 lblWarning.Text = Localize("{Map.Valid}", "VALID: Unknown Enclave present; all sectors connected.");
-                lblWarning.ForeColor = Color.DarkBlue;
+                ThemeManager.SetForeground(lblWarning, Color.DarkBlue);
             }
 
             // The full summary remains accessible if a narrow window clips the label.
@@ -1315,7 +1492,7 @@ namespace Azimuth
         {
             // Choose a different mayhem 3 root folder.
             // Ensure AP.EXE is there.
-            if (folderBrowserDialog1.ShowDialog() == DialogResult.OK)
+            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK)
             {
                 if (File.Exists(folderBrowserDialog1.SelectedPath + "\\X3AP.exe"))
                 {
@@ -1324,6 +1501,14 @@ namespace Azimuth
 
                     // SAVE IT TO SETTINGS.
                     X3Utils.SaveSetting("X3Root", lblX3RootFolder.Text);
+                    bool previous = rememberPreferenceChanges;
+                    rememberPreferenceChanges = false;
+                    try
+                    {
+                        rbCustom.Enabled = CanRestoreCustomMusic();
+                        if (!rbCustom.Enabled && rbCustom.Checked) rbLitcubeMusic.Checked = true;
+                    }
+                    finally { rememberPreferenceChanges = previous; }
                     TestRequiredFoldersSet();
                 }
                 else
@@ -1341,7 +1526,7 @@ namespace Azimuth
                 ? m_CurSaveGameFolder
                 : X3Utils.FindSuggestedX3SaveDirectory();
 
-            if (folderBrowserDialog1.ShowDialog() == DialogResult.OK)
+            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK)
             {
                 if (!folderBrowserDialog1.SelectedPath.EndsWith("save"))
                 {
@@ -1509,98 +1694,106 @@ namespace Azimuth
         /// </summary>
         private void UpdateUIFromGalaxySettings()
         {
-            EnableButtons();
-            UpdateActiveGalaxyName();
+            bool previous = rememberPreferenceChanges;
+            rememberPreferenceChanges = false;
+            try
+            {
+                EnableButtons();
+                UpdateActiveGalaxyName();
 
-            // Update our UI settings here with the galaxy settings stored by the persist stuff.. when a galaxy is loaded, it's settings are loaded.
-            udArgon.Value = X3Galaxy.Instance.GalaxyCreationSettings.ArgonSpread;
-            udBoron.Value = X3Galaxy.Instance.GalaxyCreationSettings.BoronSpread;
-            udParanid.Value = X3Galaxy.Instance.GalaxyCreationSettings.ParanidSpread;
-            udSplit.Value = X3Galaxy.Instance.GalaxyCreationSettings.SplitSpread;
-            udTeladi.Value = X3Galaxy.Instance.GalaxyCreationSettings.TeladiSpread;
-            udTerran.Value = X3Galaxy.Instance.GalaxyCreationSettings.TerranSpread;
-            switch (X3Galaxy.Instance.GalaxyCreationSettings.MapType)
-            {
-                case 0:
-                    rbSquareMap.Checked = true;
-                    break;
-                case 1:
-                    rbRectMap.Checked = true;
-                    break;
-            }
-            switch(X3Galaxy.Instance.GalaxyCreationSettings.BorderGateDensity)
-            {
-                case EGateDensity.Low:
-                    rbLowGateDensity.Checked = true;
-                    break;
-                case EGateDensity.High:
-                    rbHighGateDensity.Checked = true;
-                    break;
-            }
-            cbClusteredVoids.Checked = X3Galaxy.Instance.GalaxyCreationSettings.ClusteredVoids;
-            var startSettings = X3Galaxy.Instance.GalaxyCreationSettings;
-            if (startSettings.PeacefulStart) 
-                rbPeacefulStart.Checked = true;
-            else if (startSettings.ChaoticStart) 
-                rbChaoticStart.Checked = true;
-            else rbStandardStart.Checked = true;
-            cbClusteredXenon.Checked = rbChaoticStart.Checked || (rbStandardStart.Checked && startSettings.ClusteredXenons);
-            if (startSettings.SaboteurMode) rbSaboteurMode.Checked = true;
-            else if (startSettings.ExtraSystemStats) rbExtraStats.Checked = true;
-            else rbNoModifier.Checked = true;
-            tbFog.Value = X3Galaxy.Instance.GalaxyCreationSettings.FogLevelPercent / 25;
-            switch(X3Galaxy.Instance.GalaxyCreationSettings.GalaxyExpansion)
-            {
-                case EGalaxyExpansion.Origin:
-                    rbOrigin.Checked = true;
-                    break;
-                case EGalaxyExpansion.Early:
-                    rbEarly.Checked = true;
-                    break;
-                case EGalaxyExpansion.Average:
-                    rbAverage.Checked = true;
-                    break;
-                case EGalaxyExpansion.Advanced:
-                    rbAdvanced.Checked = true;
-                    break;
-            }
-            int galaxySize = X3Galaxy.Instance.GalaxyCreationSettings.GalaxySize;
-            switch(galaxySize)
-            {
-                case 0:
-                    rbSmallGalaxy.Checked = true;
-                    break;
-                case 1:
-                    rbMediumGalaxy.Checked = true;
-                    break;
-                case 2:
-                    rbLargeGalaxy.Checked = true;
-                    break;
-            }
+                // Update our UI settings here with the galaxy settings stored by the persist stuff.. when a galaxy is loaded, it's settings are loaded.
+                udArgon.Value = X3Galaxy.Instance.GalaxyCreationSettings.ArgonSpread;
+                udBoron.Value = X3Galaxy.Instance.GalaxyCreationSettings.BoronSpread;
+                udParanid.Value = X3Galaxy.Instance.GalaxyCreationSettings.ParanidSpread;
+                udSplit.Value = X3Galaxy.Instance.GalaxyCreationSettings.SplitSpread;
+                udTeladi.Value = X3Galaxy.Instance.GalaxyCreationSettings.TeladiSpread;
+                udTerran.Value = X3Galaxy.Instance.GalaxyCreationSettings.TerranSpread;
+                switch (X3Galaxy.Instance.GalaxyCreationSettings.MapType)
+                {
+                    case 0:
+                        rbSquareMap.Checked = true;
+                        break;
+                    case 1:
+                        rbRectMap.Checked = true;
+                        break;
+                }
+                switch(X3Galaxy.Instance.GalaxyCreationSettings.BorderGateDensity)
+                {
+                    case EGateDensity.Low:
+                        rbLowGateDensity.Checked = true;
+                        break;
+                    case EGateDensity.High:
+                        rbHighGateDensity.Checked = true;
+                        break;
+                }
+                cbClusteredVoids.Checked = X3Galaxy.Instance.GalaxyCreationSettings.ClusteredVoids;
+                var startSettings = X3Galaxy.Instance.GalaxyCreationSettings;
+                if (startSettings.PeacefulStart) 
+                    rbPeacefulStart.Checked = true;
+                else if (startSettings.ChaoticStart) 
+                    rbChaoticStart.Checked = true;
+                else rbStandardStart.Checked = true;
+                standardClusteredXenon = rbStandardStart.Checked ? startSettings.ClusteredXenons : generationPreferences.GetBool("ClusteredXenon");
+                cbClusteredXenon.Enabled = rbStandardStart.Checked;
+                cbClusteredXenon.Checked = rbChaoticStart.Checked || (rbStandardStart.Checked && standardClusteredXenon);
+                if (startSettings.SaboteurMode) rbSaboteurMode.Checked = true;
+                else if (startSettings.ExtraSystemStats) rbExtraStats.Checked = true;
+                else rbNoModifier.Checked = true;
+                switch(X3Galaxy.Instance.GalaxyCreationSettings.GalaxyExpansion)
+                {
+                    case EGalaxyExpansion.Origin:
+                        rbOrigin.Checked = true;
+                        break;
+                    case EGalaxyExpansion.Early:
+                        rbEarly.Checked = true;
+                        break;
+                    case EGalaxyExpansion.Average:
+                        rbAverage.Checked = true;
+                        break;
+                    case EGalaxyExpansion.Advanced:
+                        rbAdvanced.Checked = true;
+                        break;
+                }
+                int galaxySize = X3Galaxy.Instance.GalaxyCreationSettings.GalaxySize;
+                switch(galaxySize)
+                {
+                    case 0:
+                        rbSmallGalaxy.Checked = true;
+                        break;
+                    case 1:
+                        rbMediumGalaxy.Checked = true;
+                        break;
+                    case 2:
+                        rbLargeGalaxy.Checked = true;
+                        break;
+                }
 
-            cbLimitedEnclaves.Checked = X3Galaxy.Instance.GalaxyCreationSettings.LimitedEnclaves;
-            cbUseParticles.Checked = X3Galaxy.Instance.GalaxyCreationSettings.UseParticles;
-            switch(X3Galaxy.Instance.GalaxyCreationSettings.MusicSelection)
-            {
-                case 0:
-                    rbBasicMusic.Checked = true;
-                    break;
-                case 1:
-                    rbLitcubeMusic.Checked = true;
-                    break;
-                case 2:
-                    rbAllMusic.Checked = true;
-                    break;
-                case 3:
-                    rbCustom.Checked = true;
-                    break;
-            }
-            xenonSlider.Value = GalaxySettings.ResolveXenonPercent(
-                X3Galaxy.Instance.GalaxyCreationSettings.XenonPercent, configuredXenonPercent);
-            voidSlider.Value = X3Galaxy.Instance.GalaxyCreationSettings.EffectiveVoidPercent;
+                cbLimitedEnclaves.Checked = X3Galaxy.Instance.GalaxyCreationSettings.LimitedEnclaves;
+                cbUseParticles.Checked = X3Galaxy.Instance.GalaxyCreationSettings.UseParticles;
+                switch(X3Galaxy.Instance.GalaxyCreationSettings.MusicSelection)
+                {
+                    case 0:
+                        rbBasicMusic.Checked = true;
+                        break;
+                    case 1:
+                        rbLitcubeMusic.Checked = true;
+                        break;
+                    case 2:
+                        rbAllMusic.Checked = true;
+                        break;
+                    case 3:
+                        rbCustom.Checked = true;
+                        break;
+                }
+                xenonSlider.Value = GalaxySettings.ResolveXenonPercent(
+                    X3Galaxy.Instance.GalaxyCreationSettings.XenonPercent, configuredXenonPercent);
+                voidSlider.Value = X3Galaxy.Instance.GalaxyCreationSettings.EffectiveVoidPercent;
+                tbFog.Value = X3Galaxy.Instance.GalaxyCreationSettings.FogLevelPercent / 25;
 
-            UpdateRelationsGrid();
-            pictureBox1.Refresh();
+                UpdateRelationsGrid();
+                pictureBox1.Refresh();
+            }
+            finally { rememberPreferenceChanges = previous; }
         }
 
         /// <summary>
@@ -1731,15 +1924,15 @@ namespace Azimuth
                             {
                                 case 0:
                                     lbl.Text = dynamic;
-                                    lbl.ForeColor = Color.Black;
+                                    ThemeManager.SetForeground(lbl, Color.Black);
                                     break;
                                 case 1:
                                     lbl.Text = friend;
-                                    lbl.ForeColor = Color.DarkBlue;
+                                    ThemeManager.SetForeground(lbl, Color.DarkBlue);
                                     break;
                                 case -1:
                                     lbl.Text = foe;
-                                    lbl.ForeColor = Color.DarkRed;
+                                    ThemeManager.SetForeground(lbl, Color.DarkRed);
                                     break;
                                 default:
                                     throw new Exception(X3Utils.Ui("Form1.InvalidRelationValue", iRelation));
@@ -1762,8 +1955,10 @@ namespace Azimuth
             pictureBox1.Refresh();
         }
 
-        private void tbFog_Scroll(object sender, EventArgs e)
+        private void tbFog_ValueChanged(object sender, EventArgs e)
         {
+            if (!rememberPreferenceChanges) return;
+
             int fog = tbFog.Value * 25;
             var galaxy = X3Galaxy.Instance;
             if (galaxy.Sectors.Count > 0 && galaxy.GalaxyCreationSettings.FogLevelPercent != fog)
@@ -1773,6 +1968,7 @@ namespace Azimuth
             }
                 
             galaxy.GalaxyCreationSettings.FogLevelPercent = fog;
+            SaveGenerationPreference("FogPercent", fog);
         }
 
 
@@ -1905,6 +2101,17 @@ namespace Azimuth
             string folder = Path.Combine(m_CurX3RootFolder, "addon", "t");
             try
             {
+                var codes = ConfigResourceLanguages.Discover(folder);
+                if (codes.Length == 0) throw new FileNotFoundException(X3Utils.Ui("Config.NoInstalledPages", folder));
+                if (codes.Length == 1) language = codes[0];
+                else
+                {
+                    using (var choice = new ConfigLanguageDialog())
+                    {
+                        if (choice.ShowOptions(this, codes, language) != DialogResult.OK) return;
+                        language = choice.SelectedLanguage;
+                    }
+                }
                 using (var editor = new GameConfigEditor(folder, language))
                     editor.ShowDialog(this);
             }
@@ -2069,16 +2276,21 @@ namespace Azimuth
         private void GalaxyStartChanged(object sender, EventArgs e)
         {
             if (!((RadioButton)sender).Checked) return;
-            cbClusteredXenon.Enabled = rbStandardStart.Checked;
-            if (!rbStandardStart.Checked)
-                cbClusteredXenon.Checked = rbChaoticStart.Checked;
+            bool previous = rememberPreferenceChanges;
+            rememberPreferenceChanges = false;
+            try
+            {
+                cbClusteredXenon.Enabled = rbStandardStart.Checked;
+                cbClusteredXenon.Checked = rbChaoticStart.Checked || (rbStandardStart.Checked && standardClusteredXenon);
+            }
+            finally { rememberPreferenceChanges = previous; }
             UpdateXenonPreview(sender, e);
         }
 
         private void btnAbout_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(this, X3Utils.Ui("About.Body", X3Utils.GetVersion()),
-                X3Utils.Ui("btnAbout"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using (var about = new AboutDialog())
+                about.ShowDialog(this);
         }
 
         private void miReleaseNotes_Click(object sender, EventArgs e)
@@ -2115,6 +2327,7 @@ namespace Azimuth
 
                 rbCustom.Enabled = true;
                 rbCustom.Checked = true;
+                SaveGenerationPreference("MusicSelection", "Custom");
                 Message(X3Utils.Ui("Form1.CustomMusicConfiguredSuccessfully"));
             }
         }

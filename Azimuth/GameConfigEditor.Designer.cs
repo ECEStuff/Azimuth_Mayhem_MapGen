@@ -7,18 +7,20 @@ namespace Azimuth
     {
         private ConfigSettingsGrid mayhemGrid;
         private ConfigSettingsGrid extensionsGrid;
-        private TabControl pages;
+        private ThemeTabControl pages;
         private TabPage mayhemPage;
         private TabPage extensionsPage;
         private ToolStrip bar;
-        private ToolStripComboBox sections;
+        private Azimuth.ThemeToolStripComboBox sections;
         private ToolStripLabel filterLabel;
         private ToolStripTextBox search;
         private ToolStripButton customizedFilter;
         private ToolStripButton loadPreset;
         private ToolStripButton savePreset;
         private ToolStripButton restoreSelected;
-        private ToolStripButton referenceButton;
+        private ToolStripDropDownButton referenceButton;
+        private ToolStripMenuItem chooseReference;
+        private ToolStripMenuItem clearReference;
         private ToolStripButton restoreFile;
         private ToolStripButton saveClose;
         private ToolStripButton cancelClose;
@@ -44,18 +46,20 @@ namespace Azimuth
             this.extTitle = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.extDefault = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.extStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.pages = new System.Windows.Forms.TabControl();
+            this.pages = new Azimuth.ThemeTabControl();
             this.mayhemPage = new System.Windows.Forms.TabPage();
             this.extensionsPage = new System.Windows.Forms.TabPage();
             this.bar = new System.Windows.Forms.ToolStrip();
-            this.sections = new System.Windows.Forms.ToolStripComboBox();
+            this.sections = new Azimuth.ThemeToolStripComboBox();
             this.filterLabel = new System.Windows.Forms.ToolStripLabel();
             this.search = new System.Windows.Forms.ToolStripTextBox();
             this.customizedFilter = new System.Windows.Forms.ToolStripButton();
             this.loadPreset = new System.Windows.Forms.ToolStripButton();
             this.savePreset = new System.Windows.Forms.ToolStripButton();
             this.restoreSelected = new System.Windows.Forms.ToolStripButton();
-            this.referenceButton = new System.Windows.Forms.ToolStripButton();
+            this.referenceButton = new System.Windows.Forms.ToolStripDropDownButton();
+            this.chooseReference = new System.Windows.Forms.ToolStripMenuItem();
+            this.clearReference = new System.Windows.Forms.ToolStripMenuItem();
             this.restoreFile = new System.Windows.Forms.ToolStripButton();
             this.saveClose = new System.Windows.Forms.ToolStripButton();
             this.cancelClose = new System.Windows.Forms.ToolStripButton();
@@ -214,6 +218,8 @@ namespace Azimuth
             this.pages.Controls.Add(this.mayhemPage);
             this.pages.Controls.Add(this.extensionsPage);
             this.pages.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pages.DrawMode = System.Windows.Forms.TabDrawMode.OwnerDrawFixed;
+            this.pages.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.pages_DrawItem);
             this.pages.Location = new System.Drawing.Point(0, 25);
             this.pages.Name = "pages";
             this.pages.SelectedIndex = 0;
@@ -303,6 +309,13 @@ namespace Azimuth
             this.referenceButton.Name = "referenceButton";
             this.referenceButton.Size = new System.Drawing.Size(113, 22);
             this.referenceButton.Text = "Reference defaults…";
+            this.referenceButton.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.chooseReference,
+            this.clearReference});
+            this.chooseReference.Name = "chooseReference";
+            this.chooseReference.Text = "Choose reference…";
+            this.clearReference.Name = "clearReference";
+            this.clearReference.Text = "Forget reference";
             // 
             // restoreFile
             // 

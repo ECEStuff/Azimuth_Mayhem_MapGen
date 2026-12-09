@@ -31,6 +31,7 @@ namespace Azimuth
         public Persist()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
             FormattedToolTip.Configure(tipSaveLoad);
         }
         public void Initialize()

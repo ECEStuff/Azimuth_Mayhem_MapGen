@@ -18,6 +18,8 @@ namespace Azimuth
         private readonly Dictionary<TabPage, string> sectionFilters = new Dictionary<TabPage, string>();
         private readonly Dictionary<TabPage, string> searchFilters = new Dictionary<TabPage, string>();
         private readonly Dictionary<TabPage, bool> customizedFilters = new Dictionary<TabPage, bool>();
+        private readonly ConfigReferenceStore references = new ConfigReferenceStore(ApplicationSettings.Current);
+        private readonly Dictionary<TabPage, string> activeReferences = new Dictionary<TabPage, string>();
         private TabPage activePage;
         private bool changingPage;
         private GameConfigFile file => files[activePage];
@@ -30,6 +32,7 @@ namespace Azimuth
         public GameConfigEditor()
         {
             InitializeComponent();
+            ThemeManager.Attach(this);
 
             // Keep the larger default editor usable on smaller displays.
             Rectangle workingArea = Screen.FromControl(this).WorkingArea;
@@ -60,11 +63,17 @@ namespace Azimuth
             pages.Selecting += (sender, e) => { if (e.TabPage == null || !files.ContainsKey(e.TabPage)) e.Cancel = true; };
             pages.SelectedIndexChanged += (sender, e) => ActivatePage();
             WireEvents();
+            Shown += (sender, e) =>
+            {
+                foreach (var tab in InstalledPages) RestoreRememberedReference(tab);
+                FilterRows();
+                UpdateDetails();
+            };
         }
 
         private void LoadPage(TabPage tab, string page, string folder, string language)
         {
-            string path = Path.Combine(folder, page + "-L0" + language + ".xml");
+            string path = ConfigResourceLanguages.FilePath(folder, page, language);
             var target = GridFor(tab);
             if (!File.Exists(path))
             {
@@ -121,6 +130,11 @@ namespace Azimuth
             }
         }
 
+        private void pages_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            ThemeManager.DrawTabHeader(pages, e);
+        }
+
         private void ActivatePage()
         {
             if (pages.SelectedTab == null || !files.ContainsKey(pages.SelectedTab)) return;
@@ -150,7 +164,8 @@ namespace Azimuth
             sections.SelectedIndexChanged += (s, e) => FilterRows();
             search.TextChanged += (s, e) => FilterRows();
             customizedFilter.CheckedChanged += (s, e) => FilterRows();
-            referenceButton.Click += (s, e) => Run(SelectReference);
+            chooseReference.Click += (s, e) => Run(SelectReference);
+            clearReference.Click += (s, e) => Run(ClearReference);
             loadPreset.Click += (s, e) => Run(Import);
             savePreset.Click += (s, e) => Run(Export);
             restoreSelected.Click += (s, e) =>
@@ -232,40 +247,92 @@ namespace Azimuth
                 .ToDictionary(row => (string)ConfigSettingsGrid.GetSettingCell(row, "ID").Value, row => (string)ConfigSettingsGrid.GetSettingCell(row, "Default").Tag);
         }
 
+        private static GameConfigFile OpenReference(GameConfigFile installed, string path)
+        {
+            if (string.Equals(Path.GetFullPath(path), Path.GetFullPath(installed.PathName), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(X3Utils.Ui("Config.ReferenceSameFile"));
+            var candidate = new GameConfigFile(path, installed.Page);
+            var values = candidate.Entries.ToDictionary(GameConfigFile.Id, entry => entry.Value);
+            bool matched = false;
+            foreach (var entry in installed.Entries)
+            {
+                string value;
+                if (!values.TryGetValue(GameConfigFile.Id(entry), out value)) continue;
+                installed.Validate(entry, value);
+                matched = true;
+            }
+            if (!matched) throw new InvalidDataException(X3Utils.Ui("GameConfigEditor.NoMatchingSettingIDs"));
+            return candidate;
+        }
+
         private void SelectReference()
         {
+            if (!grid.EndEdit()) return;
             using (var dialog = new OpenFileDialog { Filter = "XML|*.xml", Title = X3Utils.Ui("Config.ReferenceFile") })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                if (string.Equals(Path.GetFullPath(dialog.FileName), Path.GetFullPath(file.PathName), StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException(X3Utils.Ui("Config.ReferenceSameFile"));
-                var candidate = new GameConfigFile(dialog.FileName, file.Page);
+                var candidate = OpenReference(file, dialog.FileName);
                 if (MessageBox.Show(this, X3Utils.Ui("Config.ReferenceConfirm", dialog.FileName), Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
-                var values = candidate.Entries.ToDictionary(GameConfigFile.Id, entry => entry.Value);
-                var rows = grid.Rows.Cast<DataGridViewRow>().ToList();
-                foreach (var row in rows)
-                {
-                    string value;
-                    if (values.TryGetValue((string)ConfigSettingsGrid.GetSettingCell(row, "ID").Value, out value))
-                        file.Validate((XElement)row.Tag, value);
-                }
-                if (!rows.Any(row => values.ContainsKey((string)ConfigSettingsGrid.GetSettingCell(row, "ID").Value)))
-                    throw new InvalidDataException(X3Utils.Ui("GameConfigEditor.NoMatchingSettingIDs"));
-                foreach (var row in rows)
-                {
-                    string value;
-                    bool fromReference = values.TryGetValue((string)ConfigSettingsGrid.GetSettingCell(row, "ID").Value, out value);
-                    if (!fromReference) value = ConfigDefaultResolver.FromDescription(file, (XElement)row.Tag);
-                    ConfigSettingsGrid.GetSettingCell(row, "Default").Tag = value;
-                    ConfigSettingsGrid.GetSettingCell(row, "Default").Value = value ?? "—";
-                    ConfigSettingsGrid.GetSettingCell(row, "Default").ToolTipText = fromReference ? candidate.PathName :
-                        X3Utils.Ui(value == null ? "Config.DefaultUnknown" : "Config.DefaultComment");
-                    UpdateStatus(row);
-                }
+                references.Remember(file, candidate);
+                ApplyReference(activePage, candidate);
                 FilterRows();
                 UpdateDetails();
             }
+        }
+
+        private void RestoreRememberedReference(TabPage tab)
+        {
+            var installed = files[tab];
+            try
+            {
+                var record = references.Read(installed);
+                if (record == null) return;
+                string path = (string)record.Attribute("path");
+                var candidate = OpenReference(installed, path);
+                if (!ConfigReferenceStore.Matches(record, installed, candidate))
+                {
+                    if (MessageBox.Show(this, X3Utils.Ui("Config.ReferenceChanged", installed.PathName, path), Text,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                    references.Remember(installed, candidate);
+                }
+                ApplyReference(tab, candidate);
+            }
+            catch (Exception ex)
+            {
+                // A missing, unreadable, or invalid record/reference must never prevent editing.
+                MessageBox.Show(this, X3Utils.Ui("Config.ReferenceUnavailable", installed.PathName, ex.Message), Text,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void ClearReference()
+        {
+            if (!grid.EndEdit()) return;
+            references.Clear(file);
+            ApplyReference(activePage, null);
+            FilterRows();
+            UpdateDetails();
+        }
+
+        private void ApplyReference(TabPage tab, GameConfigFile candidate)
+        {
+            var installed = files[tab];
+            var values = candidate == null ? new Dictionary<string, string>() :
+                candidate.Entries.ToDictionary(GameConfigFile.Id, entry => entry.Value);
+            foreach (DataGridViewRow row in GridFor(tab).Rows)
+            {
+                string value;
+                bool fromReference = values.TryGetValue((string)ConfigSettingsGrid.GetSettingCell(row, "ID").Value, out value);
+                if (!fromReference) value = ConfigDefaultResolver.FromDescription(installed, (XElement)row.Tag);
+                ConfigSettingsGrid.GetSettingCell(row, "Default").Tag = value;
+                ConfigSettingsGrid.GetSettingCell(row, "Default").Value = value ?? "—";
+                ConfigSettingsGrid.GetSettingCell(row, "Default").ToolTipText = fromReference ? candidate.PathName :
+                    X3Utils.Ui(value == null ? "Config.DefaultUnknown" : "Config.DefaultComment");
+                UpdateStatus(row);
+            }
+            if (candidate == null) activeReferences.Remove(tab);
+            else activeReferences[tab] = candidate.PathName;
         }
 
         // Compare against both baselines: the reference default controls Customized; the installed XML controls Unsaved.
@@ -281,6 +348,9 @@ namespace Azimuth
         private void UpdateDetails()
         {
             if (changingPage || activePage == null) return;
+            string referencePath;
+            referenceButton.ToolTipText = activeReferences.TryGetValue(activePage, out referencePath)
+                ? referencePath : X3Utils.Ui("Config.ReferenceHint");
             var row = grid.CurrentRow;
             restoreSelected.Enabled = row != null && ConfigSettingsGrid.GetSettingCell(row, "Default").Tag != null;
             if (row == null)

@@ -6,10 +6,10 @@ namespace Azimuth
     partial class ConfigPresetImportDialog
     {
         private Label editionWarning;
-        private GroupBox modeGroup;
-        private RadioButton mergeMode;
+        private ThemeGroupBox modeGroup;
+        private Azimuth.ThemeRadioButton mergeMode;
         private Label mergeDescription;
-        private RadioButton resetMode;
+        private Azimuth.ThemeRadioButton resetMode;
         private Label resetDescription;
         private Button applyButton;
         private Button cancelButton;
@@ -17,10 +17,10 @@ namespace Azimuth
         private void InitializeComponent()
         {
             this.editionWarning = new System.Windows.Forms.Label();
-            this.modeGroup = new System.Windows.Forms.GroupBox();
-            this.mergeMode = new System.Windows.Forms.RadioButton();
+            this.modeGroup = new Azimuth.ThemeGroupBox();
+            this.mergeMode = new Azimuth.ThemeRadioButton();
             this.mergeDescription = new System.Windows.Forms.Label();
-            this.resetMode = new System.Windows.Forms.RadioButton();
+            this.resetMode = new Azimuth.ThemeRadioButton();
             this.resetDescription = new System.Windows.Forms.Label();
             this.applyButton = new System.Windows.Forms.Button();
             this.cancelButton = new System.Windows.Forms.Button();

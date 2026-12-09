@@ -1,9 +1,9 @@
 @echo off
 setlocal
-set "azimuthCsc=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-if not exist "%azimuthCsc%" set "azimuthCsc=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
-if not exist "%azimuthCsc%" (
-  echo .NET Framework C# compiler was not found.
+set "azimuthCsc=csc.exe"
+where "%azimuthCsc%" >nul 2>&1
+if errorlevel 1 (
+  echo C# compiler not found. Run from Developer Command Prompt for VS 2022.
   exit /b 1
 )
 pushd "%~dp0"

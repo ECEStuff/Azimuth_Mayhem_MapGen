@@ -18,8 +18,22 @@ FIXES AND TECHNICAL CHANGES
   - Added a customized-only filter and automatic recovery backups before replacing configuration files.
   - Combined 9972 and 9973 into a tabbed configuration editor with independent filters, cross-page presets, and coordinated saving with rollback on failure.
   - Replaced consecutive Yes/No preset prompts with a single export options dialog and an explicit Merge or Reset and apply import dialog.
+  - Remember configuration references in Settings.txt per installation, page, and resource language; verify the reference checksum and installed definition before reusing them.
+  - Discover installed configuration resource languages independently of the UI language; support language-neutral default declarations while retaining legacy comment parsing.
 
 - Localized Custom Music help using separate English and Russian text files, with English fallback. Enlarged the help font and made the dialog resizable. Thanks to Fallout (EG / alexalsp) for the Russian translation and UI feedback.
+
+- Added Light, Dark and System appearance options with immediate switching and portable Settings.txt persistence. Windows High Contrast takes priority; galaxy map colors and PNG exports remain unchanged.
+  - Improved dropdown and configuration tab styling; added a theme-aware About dialog. Native Windows file/folder dialogs and scrollbars retain OS rendering.
+  - Refined dark-mode tab, group box, grid and input borders. Light and system high-contrast rendering are retained.
+  - Refined dark-mode dropdown arrows and separators; themed radio buttons, checkboxes and sliders, including disabled states.
+  - Preserved the pointed slider thumb shape, themed numeric spinner buttons, and removed persistent selection highlighting from the collapsed section filter in Dark mode.
+
+- Updated the Terran Memory and Ship/Weapon Editor icons for improved clarity and visual consistency across themes.
+- Added a dedicated window icon for the Custom Music dialog.
+
+- Remember generation preferences (sliders, map options, start, expansion, stat modifier, faction spread, size, density, map type, and music) and race-relations visibility between sessions. Loading a galaxy does not overwrite these preferences.
+- Organize Settings.txt into logical sections automatically, preserving existing values, and configuration references. Added Reset Generation Preferences under Help.
 
 Existing galaxies remain compatible. Galaxy generation and gameplay balance are unchanged.
 
