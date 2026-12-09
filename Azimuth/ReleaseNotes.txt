@@ -23,7 +23,7 @@ FIXES AND TECHNICAL CHANGES
 
 - Localized Custom Music help using separate English and Russian text files, with English fallback. Enlarged the help font and made the dialog resizable. Thanks to Fallout (EG / alexalsp) for the Russian translation and UI feedback.
 
-- Added Light, Dark and System appearance options with immediate switching and portable Settings.txt persistence. Windows High Contrast takes priority; galaxy map colors and PNG exports remain unchanged.
+- Added Light, Dark, and System appearance options with immediate switching and portable Settings.txt persistence. Windows High Contrast takes priority; galaxy map colors and PNG exports remain unchanged.
   - Improved dropdown and configuration tab styling; added a theme-aware About dialog. Native Windows file/folder dialogs and scrollbars retain OS rendering.
   - Refined dark-mode tab, group box, grid and input borders. Light and system high-contrast rendering are retained.
   - Refined dark-mode dropdown arrows and separators; themed radio buttons, checkboxes and sliders, including disabled states.
