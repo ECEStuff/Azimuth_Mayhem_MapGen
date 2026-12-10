@@ -120,7 +120,9 @@
     <Compile Include="ThemeToolStrip.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeStripOverflow.cs" />
+    <Compile Include="ThemeStripOverflow.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="ThemeWindowFrame.cs" />
     <Compile Include="FormattedToolTip.cs" />
     <Compile Include="GameConfigEditor.cs">
