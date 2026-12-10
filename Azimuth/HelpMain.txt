@@ -6,7 +6,7 @@ Getting started
 - Back up existing saves before switching galaxies for the first time.
 
 Appearance and preferences
-- Use Help > Appearance to select the Light, Dark or System theme. The System theme follows the Windows application appearance preference. Windows high-contrast mode takes precedence.
+- Use Help > Appearance to select the Light, Dark, or System theme. The System theme follows the Windows application appearance preference. Windows High Contrast takes precedence.
 - Application and generation preferences are automatically saved in Settings.txt beside Azimuth.exe.
 - Loading an existing galaxy restores its generation parameters without overwriting your preferred settings.
 - Use Help > Reset Generation Preferences to restore the default generation settings without affecting installation paths, appearance, language, configuration references or saved galaxies.

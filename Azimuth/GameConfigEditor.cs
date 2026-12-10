@@ -84,7 +84,18 @@ namespace Azimuth
             var file = new GameConfigFile(path, page);
             files.Add(tab, file);
             // Bundled Expanded files provide fallback section labels only.
-            var sectionReference = new GameConfigFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ConfigDefaults", page + "-L044.xml"), page);
+            var sectionReferences = new List<GameConfigFile>();
+            string defaultsFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ConfigDefaults");
+            foreach (string referencePath in ConfigResourceLanguages.SectionReferencePaths(defaultsFolder, page, language))
+            {
+                try { sectionReferences.Add(new GameConfigFile(referencePath, page)); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
+                    ex is InvalidDataException || ex is System.Xml.XmlException || ex is System.Text.DecoderFallbackException)
+                {
+                    // Optional bundled labels must not prevent editing the installed resource.
+                    System.Diagnostics.Trace.TraceWarning("Could not read section labels from {0}: {1}", referencePath, ex.Message);
+                }
+            }
             foreach (DataGridViewColumn column in target.Columns)
                 column.HeaderText = X3Utils.Ui("Config.Column." + ConfigSettingsGrid.GetSettingKey(column));
             string catalogPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ConfigDefaults", "SettingNames.json");
@@ -109,8 +120,12 @@ namespace Azimuth
                 string description = GameConfigFile.Description(entry).Replace("manoeuvre", "maneuver");
                 string id = GameConfigFile.Id(entry);
                 string section = file.Sections[id];
-                if (string.IsNullOrEmpty(section)) sectionReference.Sections.TryGetValue(id, out section);
-                if (string.IsNullOrEmpty(section)) section = X3Utils.Ui("GameConfigEditor.General");
+                foreach (var sectionReference in sectionReferences)
+                {
+                    if (!string.IsNullOrWhiteSpace(section)) break;
+                    sectionReference.Sections.TryGetValue(id, out section);
+                }
+                if (string.IsNullOrWhiteSpace(section)) section = X3Utils.Ui("GameConfigEditor.General");
                 string heading = section;
                 section = section.Split(':')[0].Trim();
                 string title, defaultValue;

@@ -50,7 +50,7 @@ namespace Azimuth
             this.folderBrowserDialog1 = new System.Windows.Forms.FolderBrowserDialog();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.btnConfig = new System.Windows.Forms.ToolStripButton();
-            this.toolStrip1 = new System.Windows.Forms.ToolStrip();
+            this.toolStrip1 = new Azimuth.ThemeToolStrip();
             this.btnShowMap = new System.Windows.Forms.ToolStripButton();
             this.btnShowTerran = new System.Windows.Forms.ToolStripButton();
             this.btnShowSectorStats = new System.Windows.Forms.ToolStripButton();
@@ -2025,7 +2025,7 @@ namespace Azimuth
         private System.Windows.Forms.Label lblMayhemRoot;
         private Azimuth.ThemeRadioButton rbAllMusic;
         private System.Windows.Forms.ToolStripButton btnConfig;
-        private System.Windows.Forms.ToolStrip toolStrip1;
+        private Azimuth.ThemeToolStrip toolStrip1;
         private System.Windows.Forms.ToolStripButton btnShowMap;
         private System.Windows.Forms.ToolStripButton btnShowTerran;
         private System.Windows.Forms.ToolStripButton btnShowSectorStats;

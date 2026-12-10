@@ -13,6 +13,88 @@ namespace Azimuth
         }
         private static bool Same(Color a, Color b) => a.ToArgb() == b.ToArgb();
 
+        private static void TestOverflow(ThemePalette dark)
+        {
+            using (var form = new Form { ClientSize = new Size(360, 160), ShowInTaskbar = false })
+            using (var strip = new ThemeToolStrip { GripStyle = ToolStripGripStyle.Hidden })
+            {
+                var first = new ToolStripButton("Reset selected") { Overflow = ToolStripItemOverflow.Always };
+                var second = new ToolStripDropDownButton("Reference defaults") { Overflow = ToolStripItemOverflow.Always };
+                second.DropDownItems.Add("Choose reference");
+                var third = new ToolStripButton("Reset page to defaults") { Overflow = ToolStripItemOverflow.Always };
+                var right = new ToolStripButton("Cancel") { Alignment = ToolStripItemAlignment.Right, Overflow = ToolStripItemOverflow.Never };
+                strip.Items.AddRange(new ToolStripItem[] { first, second, third, right });
+                form.Controls.Add(strip);
+                var popup = (ThemeStripOverflow)strip.OverflowButton.DropDown;
+                var originalRenderer = popup.RenderMode;
+                Color originalBack = popup.BackColor;
+                var state = new ThemeFormState();
+                form.Show();
+                try
+                {
+                    foreach (ThemePalette palette in new[] { null, dark, new ThemePalette(true), null })
+                    {
+                        state.Apply(form, palette);
+                        strip.PerformLayout();
+                        Check(popup.DisplayedItemCount == 3, "Overflow must contain three unique commands, including with right-aligned items.");
+                        Check(strip.Items.Count == 4 && first.Owner == strip && second.Owner == strip && third.Owner == strip,
+                            "Overflow correction must not remove or reparent owned items.");
+                        Check(right.Placement == ToolStripItemPlacement.Main, "Right-aligned action stays on toolbar.");
+                        strip.OverflowButton.ShowDropDown();
+                        Application.DoEvents();
+                        Check(popup.Visible, "Overflow opens.");
+                        int top = Math.Min(first.Bounds.Top, Math.Min(second.Bounds.Top, third.Bounds.Top));
+                        Check(top <= popup.Padding.Top + Math.Max(first.Margin.Top, Math.Max(second.Margin.Top, third.Margin.Top)) + 2,
+                            "Overflow has no phantom rows at the top.");
+                        Check(popup.ClientRectangle.Contains(first.Bounds) && popup.ClientRectangle.Contains(second.Bounds) && popup.ClientRectangle.Contains(third.Bounds),
+                            "All overflow commands fit inside the popup.");
+                        if (palette != null)
+                        {
+                            Check(popup.Renderer is ThemeStripRenderer && Same(popup.BackColor, palette.Panel), "Overflow uses active palette.");
+                            Check(Same(first.ForeColor, palette.Text), "Overflow command text follows active palette.");
+                            using (var bitmap = new Bitmap(first.Width, first.Height))
+                            using (var graphics = Graphics.FromImage(bitmap))
+                            {
+                                first.Checked = true;
+                                graphics.Clear(Color.Magenta);
+                                popup.Renderer.DrawButtonBackground(new ToolStripItemRenderEventArgs(graphics, first));
+                                Check(Same(bitmap.GetPixel(first.Width / 2, first.Height / 2), palette.Selection),
+                                    "Checked overflow command has themed background.");
+                                first.Checked = false;
+                                first.Enabled = false;
+                                graphics.Clear(Color.Magenta);
+                                popup.Renderer.DrawButtonBackground(new ToolStripItemRenderEventArgs(graphics, first));
+                                Check(Same(bitmap.GetPixel(first.Width / 2, first.Height / 2), palette.Panel),
+                                    "Disabled overflow command has themed background.");
+                                first.Enabled = true;
+                            }
+                        }
+                        else
+                        {
+                            Check(popup.RenderMode == originalRenderer && Same(popup.BackColor, originalBack), "Light overflow appearance restored.");
+                        }
+                        popup.Close();
+                    }
+                    // Move commands back to the toolbar and force another narrow layout.
+                    first.Overflow = second.Overflow = third.Overflow = ToolStripItemOverflow.AsNeeded;
+                    form.ClientSize = new Size(900, 160);
+                    strip.PerformLayout();
+                    Check(popup.DisplayedItemCount == 0, "Wide toolbar has no stale overflow commands.");
+                    form.ClientSize = new Size(180, 160);
+                    strip.PerformLayout();
+                    int expected = 0;
+                    foreach (ToolStripItem item in strip.Items)
+                        if (item.Placement == ToolStripItemPlacement.Overflow) expected++;
+                    Check(expected > 0 && popup.DisplayedItemCount == expected, "Resize rebuilds unique overflow entries.");
+                    int clicks = 0;
+                    first.Click += (s, e) => clicks++;
+                    first.PerformClick();
+                    Check(clicks == 1, "Original action fires exactly once.");
+                }
+                finally { form.Close(); }
+            }
+        }
+
         [STAThread]
         private static void Main()
         {
@@ -44,6 +126,7 @@ namespace Azimuth
             finally { Directory.Delete(dir, true); }
 
             var dark = new ThemePalette(false);
+            TestOverflow(dark);
             using (var form = new Form())
             using (var map = new PictureBox { BackColor = Color.FromArgb(64, 64, 64) })
             using (var gate = new Button { Name = "btnGateEast", BackColor = Color.Maroon, UseVisualStyleBackColor = false })

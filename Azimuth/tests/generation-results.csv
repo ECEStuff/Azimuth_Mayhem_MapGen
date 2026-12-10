@@ -1,0 +1,11 @@
+case,sectors,seconds,result
+0-0-2-Advanced-True-0,85,1.35,PASS
+0-0-2-Advanced-False-1,85,0.46,PASS
+0-0-2-Advanced-True-2,85,1.09,PASS
+0-0-2-Advanced-False-3,85,0.44,PASS
+0-0-2-Advanced-True-4,85,4.66,PASS
+0-0-2-Advanced-False-5,85,1.22,PASS
+0-0-2-Advanced-True-6,85,0.19,PASS
+0-0-2-Advanced-False-7,85,2.33,PASS
+0-0-2-Advanced-True-8,85,1.09,PASS
+0-0-2-Advanced-False-9,85,1.95,PASS

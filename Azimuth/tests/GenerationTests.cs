@@ -251,11 +251,41 @@ namespace Azimuth
             finally { galaxy.GalaxyCreationSettings = previous; }
         }
 
+        private static void ResourceLanguageTests()
+        {
+            var galaxy = X3Galaxy.Instance;
+            var previous = galaxy.LocalizationDictionary;
+            // Main loads the external legacy catalog, if present. The same catalog
+            // determines the fixed game-file language at application startup.
+            string legacyLanguage;
+            string expectedFile = previous.TryGetValue("language_id_file", out legacyLanguage)
+                && legacyLanguage == "07" ? "07" : "44";
+            string expectedHeader = expectedFile == "07" ? "7" : "44";
+            string russian = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "Localizations", "Localizations_Russian07.json");
+            Check(File.Exists(russian), "Russian catalog is available for the language switch test");
+            try
+            {
+                foreach (string uiLanguage in new[] { "44", "07", "44", "07" })
+                {
+                    // Explicit UI overrides do not write Settings.txt.
+                    X3Utils.LoadLocalization(uiLanguage);
+                    Check(X3Utils.GetLocalizedText("language_id_file") == expectedFile,
+                        "Resource filename language is unchanged after selecting UI " + uiLanguage);
+                    Check(X3Utils.GetLocalizedText("language_id") == expectedHeader,
+                        "Resource XML header matches filename language after selecting UI " + uiLanguage);
+                }
+            }
+            finally { galaxy.LocalizationDictionary = previous; }
+            Console.WriteLine("PASS resource language consistency");
+        }
+
         public static int Main(string[] args)
         {
             // Load English strings from the built app directory when present.
             string strings = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Localizations.json");
             if (File.Exists(strings)) X3Galaxy.Instance.LocalizationDictionary = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(strings));
+            ResourceLanguageTests();
             HighStatThresholdTests();
             AsteroidSelectionTests();
             bool matrix = args.Contains("--matrix");

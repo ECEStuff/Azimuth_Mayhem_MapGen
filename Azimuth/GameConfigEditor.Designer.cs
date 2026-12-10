@@ -10,7 +10,7 @@ namespace Azimuth
         private ThemeTabControl pages;
         private TabPage mayhemPage;
         private TabPage extensionsPage;
-        private ToolStrip bar;
+        private ThemeToolStrip bar;
         private Azimuth.ThemeToolStripComboBox sections;
         private ToolStripLabel filterLabel;
         private ToolStripTextBox search;
@@ -49,7 +49,7 @@ namespace Azimuth
             this.pages = new Azimuth.ThemeTabControl();
             this.mayhemPage = new System.Windows.Forms.TabPage();
             this.extensionsPage = new System.Windows.Forms.TabPage();
-            this.bar = new System.Windows.Forms.ToolStrip();
+            this.bar = new Azimuth.ThemeToolStrip();
             this.sections = new Azimuth.ThemeToolStripComboBox();
             this.filterLabel = new System.Windows.Forms.ToolStripLabel();
             this.search = new System.Windows.Forms.ToolStripTextBox();

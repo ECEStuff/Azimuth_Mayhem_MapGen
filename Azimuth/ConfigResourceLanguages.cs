@@ -25,6 +25,15 @@ namespace Azimuth
                 .Distinct(StringComparer.Ordinal).OrderBy(code => code, StringComparer.Ordinal).ToArray();
         }
 
+        // These are optional section labels, not authoritative default references.
+        internal static string[] SectionReferencePaths(string folder, string page, string code)
+        {
+            string normalized = Normalize(code);
+            if (normalized == null) normalized = "044";
+            return new[] { normalized, "044" }.Distinct(StringComparer.Ordinal)
+                .Select(language => FilePath(folder, page, language)).Where(File.Exists).ToArray();
+        }
+
         internal static string FilePath(string folder, string page, string code)
         {
             string normalized = Normalize(code);

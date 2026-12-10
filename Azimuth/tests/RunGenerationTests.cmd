@@ -16,4 +16,5 @@ pushd "%~dp0"
 "%~dp1Azimuth.GenerationTests.exe" %2
 set "azimuthResult=%ERRORLEVEL%"
 popd
+del /q "%~dp1Azimuth.GenerationTests.exe"
 exit /b %azimuthResult%

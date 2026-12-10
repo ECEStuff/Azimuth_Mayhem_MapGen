@@ -79,6 +79,22 @@ namespace Azimuth
                             { "229", "1" }, { "280", "10" }, { "281", "10" }, { "282", "10" }, { "235", "20" }, { "236", "10" }
                         } : new Dictionary<string, string> { { "71", " L " }, { "128", "8" } };
                         Check(expectedDefaults.All(pair => defaults[pair.Key] == pair.Value), "Incorrect standardized defaults on page " + page);
+                        var russian = new GameConfigFile(Path.Combine(args[0], page + "-L007.xml"), page);
+                        var russianDefaults = russian.Entries.ToDictionary(GameConfigFile.Id, e => ConfigDefaultResolver.FromDescription(russian, e));
+                        Check(defaults.Count == russianDefaults.Count && defaults.All(pair =>
+                            russianDefaults.ContainsKey(pair.Key) && russianDefaults[pair.Key] == pair.Value),
+                            "Russian bundled defaults differ on page " + page);
+                        var russianValues = russian.Entries.ToDictionary(GameConfigFile.Id, e => e.Value);
+                        Check(bundled.Entries.All(e => russianValues[GameConfigFile.Id(e)] == e.Value),
+                            "Russian bundled setting values differ on page " + page);
+                        Check(ConfigResourceLanguages.SectionReferencePaths(args[0], page, "7")
+                            .SequenceEqual(new[] { Path.Combine(args[0], page + "-L007.xml"), Path.Combine(args[0], page + "-L044.xml") }),
+                            "Matching bundled section reference not preferred.");
+                        Check(ConfigResourceLanguages.SectionReferencePaths(args[0], page, "123")
+                            .SequenceEqual(new[] { Path.Combine(args[0], page + "-L044.xml") }),
+                            "Unknown resource language did not fall back to English.");
+                        Check(ConfigResourceLanguages.SectionReferencePaths(args[0], page, "44").Length == 1,
+                            "Duplicate English section reference.");
                     }
                 }
                 TestGenerationPreferences(folder);

@@ -187,9 +187,9 @@ namespace Azimuth
                 else if (legacyRussian)
                     MergeLocalization(catalog, active);
             }
-            // Some existing galaxy save/load operations use language_id_file to choose addon/t and addon/mov filenames.
-			// Keep that game-file language stable while presenting the selected UI language.
+            // Keep generated resource filenames and XML language IDs consistent, independently of the selected UI language.
             catalog["language_id_file"] = m_GameFileLanguage;
+            catalog["language_id"] = m_GameFileLanguage.TrimStart('0');
             X3Galaxy.Instance.LocalizationDictionary = catalog;
         }
 

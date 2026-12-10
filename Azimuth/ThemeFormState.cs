@@ -235,6 +235,10 @@ namespace Azimuth
                 else strip.RenderMode = mode;
             });
             style.Add(p => strip.Renderer = new ThemeStripRenderer(p));
+            // Overflow is a separate popup and is not in strip.Items.
+            // Capture its original colors and renderer just like a normal submenu.
+            if (!(strip is ToolStripDropDown) && strip.CanOverflow)
+                Capture(strip.OverflowButton.DropDown);
             foreach (ToolStripItem item in strip.Items)
             {
                 Color original = ThemeManager.OriginalForeground(item, item.ForeColor);

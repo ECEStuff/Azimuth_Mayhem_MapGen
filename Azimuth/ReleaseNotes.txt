@@ -23,7 +23,7 @@ FIXES AND TECHNICAL CHANGES
 
 - Localized Custom Music help using separate English and Russian text files, with English fallback. Enlarged the help font and made the dialog resizable. Thanks to Fallout (EG / alexalsp) for the Russian translation and UI feedback.
 
-- Added Light, Dark, and System appearance options with immediate switching and portable Settings.txt persistence. Windows High Contrast takes priority; galaxy map colors and PNG exports remain unchanged.
+- Added Light, Dark and System appearance options with immediate switching and portable Settings.txt persistence. Windows High Contrast takes priority; galaxy map colors and PNG exports remain unchanged.
   - Improved dropdown and configuration tab styling; added a theme-aware About dialog. Native Windows file/folder dialogs and scrollbars retain OS rendering.
   - Refined dark-mode tab, group box, grid and input borders. Light and system high-contrast rendering are retained.
   - Refined dark-mode dropdown arrows and separators; themed radio buttons, checkboxes and sliders, including disabled states.
@@ -34,6 +34,9 @@ FIXES AND TECHNICAL CHANGES
 
 - Remember generation preferences (sliders, map options, start, expansion, stat modifier, faction spread, size, density, map type, and music) and race-relations visibility between sessions. Loading a galaxy does not overwrite these preferences.
 - Organize Settings.txt into logical sections automatically, preserving existing values, and configuration references. Added Reset Generation Preferences under Help.
+
+- Added Russian Expanded configuration resources (9972 and 9973) with language-neutral default declarations. Bundled section-label fallback now prefers the selected resource language, then English.
+- Updated Russian UI translations and help; adjusted music-control spacing in the Sector Editor. Thanks to Fallout (EG / alexalsp) for translation and interface improvements.
 
 Existing galaxies remain compatible. Galaxy generation and gameplay balance are unchanged.
 

@@ -413,7 +413,7 @@
             // 
             // btnChangeMusicFile
             // 
-            this.btnChangeMusicFile.Location = new System.Drawing.Point(383, 9);
+            this.btnChangeMusicFile.Location = new System.Drawing.Point(417, 9);
             this.btnChangeMusicFile.Name = "btnChangeMusicFile";
             this.btnChangeMusicFile.Size = new System.Drawing.Size(33, 23);
             this.btnChangeMusicFile.TabIndex = 55;
@@ -424,7 +424,7 @@
             // lblMusicFile
             // 
             this.lblMusicFile.AutoSize = true;
-            this.lblMusicFile.Location = new System.Drawing.Point(289, 14);
+            this.lblMusicFile.Location = new System.Drawing.Point(316, 14);
             this.lblMusicFile.Name = "lblMusicFile";
             this.lblMusicFile.Size = new System.Drawing.Size(78, 13);
             this.lblMusicFile.TabIndex = 54;
