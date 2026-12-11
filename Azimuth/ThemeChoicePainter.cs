@@ -8,6 +8,13 @@ namespace Azimuth
     // Shared glyph rendering only. Native ButtonBase subclasses retain their checked state, automatic radio grouping, accessibility and input events.
     internal static class ThemeChoicePainter
     {
+        // A null active palette still represents native Light mode everywhere else.
+        internal static ThemePalette ResolvePalette(ThemePalette active, bool nativeRequired)
+        {
+            return nativeRequired || (active != null && active.HighContrast)
+                ? null : active ?? ThemePalette.LightChoices;
+        }
+
         internal static void Draw(Graphics g, ButtonBase control, ThemePalette p,
             bool radio, CheckState state, bool keyboardCues)
         {
@@ -41,13 +48,16 @@ namespace Azimuth
         {
             if (r.Width < 5 || r.Height < 5) return;
             bool selected = state != CheckState.Unchecked;
-            Color surface = enabled && selected ? p.Selection : enabled && pressed ? p.Window : enabled && hover ? p.Button : p.Input;
-            Color outline = enabled ? hover ? p.Text : p.ControlOutline : p.Border;
-            Color mark = enabled ? p.SelectionText : p.Muted;
+            Color surface = selected
+                ? enabled ? (pressed ? ControlPaint.Dark(p.Selection, 0.08f) : p.Selection) : p.ControlOutline
+                : enabled && pressed ? p.Window : enabled && hover ? p.Button : p.Input;
+            Color outline = selected ? surface : enabled ? (hover ? p.Text : p.ControlOutline) : p.Border;
+            Color mark = enabled ? p.SelectionGlyph : p.Window;
             var old = g.Save();
             try
             {
                 g.SmoothingMode = radio ? SmoothingMode.AntiAlias : SmoothingMode.None;
+                // Use the same face bounds for the outer glyph and its mark.
                 var face = new Rectangle(r.X, r.Y, r.Width - 1, r.Height - 1);
                 using (var fill = new SolidBrush(surface))
                 using (var pen = new Pen(outline))
@@ -56,22 +66,35 @@ namespace Azimuth
                     else { g.FillRectangle(fill, face); g.DrawRectangle(pen, face); }
                 }
                 if (!selected) return;
+                float cx = face.Left + face.Width / 2f;
+                float cy = face.Top + face.Height / 2f;
                 using (var brush = new SolidBrush(mark))
                 {
                     if (radio)
                     {
-                        int size = Math.Max(3, r.Width / 3);
-                        g.FillEllipse(brush, r.X + (r.Width - size) / 2f, r.Y + (r.Height - size) / 2f, size, size);
+                        float size = Math.Max(2f, Math.Min(face.Width, face.Height) * .42f);
+                        g.FillEllipse(brush, cx - size / 2f, cy - size / 2f, size, size);
                     }
                     else if (state == CheckState.Indeterminate)
-                        g.FillRectangle(brush, r.X + r.Width / 4, r.Y + r.Height / 2 - 1, r.Width / 2, Math.Max(2, r.Height / 6));
+                    {
+                        int width = Math.Max(2, (int)Math.Round(face.Width * .55f));
+                        int height = Math.Max(2, (int)Math.Round(face.Height * .16f));
+                        g.FillRectangle(brush, (int)Math.Round(cx - width / 2f),
+                            (int)Math.Round(cy - height / 2f), width, height);
+                    }
                     else
                     {
                         g.SmoothingMode = SmoothingMode.AntiAlias;
-                        using (var tick = new Pen(mark, Math.Max(1.5f, r.Width / 7f)))
-                            g.DrawLines(tick, new[] { new PointF(r.X + r.Width * .22f, r.Y + r.Height * .50f),
-                                new PointF(r.X + r.Width * .43f, r.Y + r.Height * .72f),
-                                new PointF(r.X + r.Width * .78f, r.Y + r.Height * .27f) });
+                        using (var tick = new Pen(mark, Math.Max(1.4f, face.Width * .14f)))
+                        {
+                            tick.StartCap = LineCap.Round;
+                            tick.EndCap = LineCap.Round;
+                            tick.LineJoin = LineJoin.Round;
+                            g.DrawLines(tick, new[] {
+                                new PointF(face.X + face.Width * .24f, face.Y + face.Height * .51f),
+                                new PointF(face.X + face.Width * .43f, face.Y + face.Height * .70f),
+                                new PointF(face.X + face.Width * .77f, face.Y + face.Height * .30f) });
+                        }
                     }
                 }
             }

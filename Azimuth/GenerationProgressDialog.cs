@@ -21,7 +21,7 @@ namespace Azimuth
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = MaximizeBox = false;
             status = new Label { Left = 12, Top = 15, Width = 480, Height = 45, Text = X3Utils.Ui("Generator.Searching") };
-            var progress = new ProgressBar { Left = 12, Top = 65, Width = 480, Style = ProgressBarStyle.Marquee };
+            var progress = new ThemeProgressBar { Left = 12, Top = 65, Width = 480, AccessibleName = Text };
             cancel = new Button { Left = 410, Top = 98, Text = X3Utils.Ui("Edit.Cancel") };
             cancel.Click += (s, e) => CancelSearch();
             Controls.AddRange(new Control[] { status, progress, cancel });

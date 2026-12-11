@@ -278,7 +278,7 @@ namespace Azimuth
             this.btnCustomMusic.BackColor = System.Drawing.Color.Linen;
             this.btnCustomMusic.Location = new System.Drawing.Point(314, 646);
             this.btnCustomMusic.Name = "btnCustomMusic";
-            this.btnCustomMusic.Size = new System.Drawing.Size(125, 23);
+            this.btnCustomMusic.Size = new System.Drawing.Size(175, 23);
             this.btnCustomMusic.TabIndex = 94;
             this.btnCustomMusic.Text = "Custom Music folder";
             this.btnCustomMusic.UseVisualStyleBackColor = false;

@@ -45,7 +45,7 @@ namespace Azimuth
             this.btnOk.ForeColor = System.Drawing.Color.DarkBlue;
             this.btnOk.Location = new System.Drawing.Point(153, 433);
             this.btnOk.Name = "btnOk";
-            this.btnOk.Size = new System.Drawing.Size(166, 30);
+            this.btnOk.Size = new System.Drawing.Size(236, 30);
             this.btnOk.TabIndex = 0;
             this.btnOk.Text = "USE CUSTOM MUSIC";
             this.btnOk.UseVisualStyleBackColor = true;
@@ -56,7 +56,7 @@ namespace Azimuth
             this.btnCancel.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.ForeColor = System.Drawing.Color.DarkRed;
-            this.btnCancel.Location = new System.Drawing.Point(397, 433);
+            this.btnCancel.Location = new System.Drawing.Point(448, 433);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(236, 30);
             this.btnCancel.TabIndex = 1;
@@ -96,11 +96,11 @@ namespace Azimuth
             this.lblFolderName.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.lblFolderName.AutoEllipsis = true;
+            this.lblFolderName.BackColor = System.Drawing.Color.Transparent;
             this.lblFolderName.Location = new System.Drawing.Point(150, 374);
             this.lblFolderName.Name = "lblFolderName";
             this.lblFolderName.Size = new System.Drawing.Size(672, 23);
             this.lblFolderName.TabIndex = 4;
-            this.lblFolderName.Text = "None";
             this.lblFolderName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // CustomMusic

@@ -62,11 +62,11 @@
             this.lblPlanets = new System.Windows.Forms.Label();
             this.lblPlanetCount = new System.Windows.Forms.Label();
             this.lblSunLevel = new System.Windows.Forms.Label();
-            this.btnGateSouth = new System.Windows.Forms.Button();
-            this.btnGateWest = new System.Windows.Forms.Button();
-            this.btnGateNorth = new System.Windows.Forms.Button();
-            this.btnGateEast = new System.Windows.Forms.Button();
-            this.checkBox1 = new Azimuth.ThemeCheckBox();
+            this.btnGateSouth = new Azimuth.ThemeGateButton();
+            this.btnGateWest = new Azimuth.ThemeGateButton();
+            this.btnGateNorth = new Azimuth.ThemeGateButton();
+            this.btnGateEast = new Azimuth.ThemeGateButton();
+            this.sectorMarker = new Azimuth.ThemeSectorMarker();
             this.btnClose = new System.Windows.Forms.Button();
             this.cbMaelstrom = new Azimuth.ThemeCheckBox();
             this.lblMaelstromStart = new System.Windows.Forms.Label();
@@ -375,7 +375,7 @@
             this.panel1.Controls.Add(this.btnGateWest);
             this.panel1.Controls.Add(this.btnGateNorth);
             this.panel1.Controls.Add(this.btnGateEast);
-            this.panel1.Controls.Add(this.checkBox1);
+            this.panel1.Controls.Add(this.sectorMarker);
             this.panel1.Controls.Add(this.btnClose);
             this.panel1.Controls.Add(this.cbMaelstrom);
             this.panel1.Controls.Add(this.lblMaelstromStart);
@@ -477,8 +477,8 @@
             // 
             // btnGateSouth
             // 
-            this.btnGateSouth.BackColor = System.Drawing.Color.Maroon;
-            this.btnGateSouth.Location = new System.Drawing.Point(95, 265);
+            this.btnGateSouth.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGateSouth.Location = new System.Drawing.Point(95, 270);
             this.btnGateSouth.Margin = new System.Windows.Forms.Padding(0);
             this.btnGateSouth.Name = "btnGateSouth";
             this.btnGateSouth.Size = new System.Drawing.Size(10, 25);
@@ -489,11 +489,11 @@
             // 
             // btnGateWest
             // 
-            this.btnGateWest.BackColor = System.Drawing.Color.Maroon;
-            this.btnGateWest.Location = new System.Drawing.Point(62, 253);
+            this.btnGateWest.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGateWest.Location = new System.Drawing.Point(63, 253);
             this.btnGateWest.Margin = new System.Windows.Forms.Padding(0);
             this.btnGateWest.Name = "btnGateWest";
-            this.btnGateWest.Size = new System.Drawing.Size(30, 10);
+            this.btnGateWest.Size = new System.Drawing.Size(25, 10);
             this.btnGateWest.TabIndex = 49;
             this.btnGateWest.Tag = "West";
             this.btnGateWest.UseVisualStyleBackColor = false;
@@ -501,8 +501,8 @@
             // 
             // btnGateNorth
             // 
-            this.btnGateNorth.BackColor = System.Drawing.Color.Maroon;
-            this.btnGateNorth.Location = new System.Drawing.Point(95, 224);
+            this.btnGateNorth.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGateNorth.Location = new System.Drawing.Point(95, 221);
             this.btnGateNorth.Margin = new System.Windows.Forms.Padding(0);
             this.btnGateNorth.Name = "btnGateNorth";
             this.btnGateNorth.Size = new System.Drawing.Size(10, 25);
@@ -513,25 +513,22 @@
             // 
             // btnGateEast
             // 
-            this.btnGateEast.BackColor = System.Drawing.Color.Maroon;
-            this.btnGateEast.Location = new System.Drawing.Point(108, 253);
+            this.btnGateEast.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGateEast.Location = new System.Drawing.Point(112, 253);
             this.btnGateEast.Margin = new System.Windows.Forms.Padding(0);
             this.btnGateEast.Name = "btnGateEast";
-            this.btnGateEast.Size = new System.Drawing.Size(30, 10);
+            this.btnGateEast.Size = new System.Drawing.Size(25, 10);
             this.btnGateEast.TabIndex = 45;
             this.btnGateEast.Tag = "East";
             this.btnGateEast.UseVisualStyleBackColor = false;
             this.btnGateEast.Click += new System.EventHandler(this.btnGate_Click);
             // 
-            // checkBox1
+            // sectorMarker
             // 
-            this.checkBox1.AutoSize = true;
-            this.checkBox1.Enabled = false;
-            this.checkBox1.Location = new System.Drawing.Point(93, 251);
-            this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(15, 14);
-            this.checkBox1.TabIndex = 44;
-            this.checkBox1.UseVisualStyleBackColor = true;
+            this.sectorMarker.Location = new System.Drawing.Point(93, 251);
+            this.sectorMarker.Name = "sectorMarker";
+            this.sectorMarker.Size = new System.Drawing.Size(14, 14);
+            this.sectorMarker.TabStop = false;
             // 
             // btnClose
             // 
@@ -651,11 +648,11 @@
         private Azimuth.ThemeCheckBox cbMaelstrom;
         private System.Windows.Forms.Label lblMaelstromStart;
         private System.Windows.Forms.Button btnClose;
-        private System.Windows.Forms.Button btnGateEast;
-        private Azimuth.ThemeCheckBox checkBox1;
-        private System.Windows.Forms.Button btnGateSouth;
-        private System.Windows.Forms.Button btnGateWest;
-        private System.Windows.Forms.Button btnGateNorth;
+        private Azimuth.ThemeGateButton btnGateEast;
+        private Azimuth.ThemeSectorMarker sectorMarker;
+        private Azimuth.ThemeGateButton btnGateSouth;
+        private Azimuth.ThemeGateButton btnGateWest;
+        private Azimuth.ThemeGateButton btnGateNorth;
         private System.Windows.Forms.Label lblPlanets;
         private System.Windows.Forms.Label lblPlanetCount;
         private System.Windows.Forms.Label lblSunLevel;

@@ -16,6 +16,18 @@ namespace Azimuth
             original.Dispose();
         }
 
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            // Explicitly initialize the dark toolbar's paint surface, even during its first display or resize. Leave Light and High Contrast on the normal path.
+            if (Renderer is ThemeStripRenderer renderer && renderer.UsesOpaqueToolbarBackground && BackgroundImage == null)
+            {
+                renderer.DrawToolStripBackground(new ToolStripRenderEventArgs(e.Graphics,
+                    this, ClientRectangle, BackColor));
+                return;
+            }
+            base.OnPaintBackground(e);
+        }
+
         protected override void SetDisplayedItems()
         {
             base.SetDisplayedItems();

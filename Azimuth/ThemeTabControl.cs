@@ -6,8 +6,7 @@ using System.Windows.Forms;
 
 namespace Azimuth
 {
-    // Keep native layout, hit testing and keyboard selection, but own the entire
-    // dark client painting pass. Painting after the native pass left white seams.
+    // Keep native layout, hit testing and keyboard selection, but own the entire client painting pass. Use the same unraised header geometry in all themes.
     [ToolboxItem(false)]
     public class ThemeTabControl : TabControl
     {
@@ -15,13 +14,11 @@ namespace Azimuth
 
         protected override void WndProc(ref Message m)
         {
-            var p = ActivePalette;
-            if (p == null || p.HighContrast || !IsHandleCreated)
+            if (!IsHandleCreated || !UseCustomHeader)
             {
                 base.WndProc(ref m);
                 return;
             }
-
             if (m.Msg == 0x0014) // WM_ERASEBKGND: the paint pass fills the background.
             {
                 m.Result = new IntPtr(1);
@@ -29,6 +26,7 @@ namespace Azimuth
             }
             if (m.Msg == 0x000F) // WM_PAINT
             {
+                var p = HeaderPalette;
                 if (m.WParam != IntPtr.Zero)
                 {
                     using (var graphics = Graphics.FromHdc(m.WParam)) DrawChrome(graphics, p);
@@ -48,11 +46,12 @@ namespace Azimuth
             }
             if (m.Msg == 0x0318 && m.WParam != IntPtr.Zero) // WM_PRINTCLIENT
             {
-                using (var graphics = Graphics.FromHdc(m.WParam)) DrawChrome(graphics, p);
+                using (var graphics = Graphics.FromHdc(m.WParam)) DrawChrome(graphics, HeaderPalette);
                 m.Result = IntPtr.Zero;
                 return;
             }
             base.WndProc(ref m);
+            if (m.Msg == 0x0128) Invalidate(); // WM_UPDATEUISTATE
         }
 
         protected override void OnSelectedIndexChanged(EventArgs e)
@@ -72,6 +71,13 @@ namespace Azimuth
             base.OnLostFocus(e);
             Invalidate();
         }
+
+        internal bool HeaderFocusCue => Focused && ShowFocusCues;
+        internal bool UseCustomHeader => LicenseManager.UsageMode != LicenseUsageMode.Designtime && !DesignMode;
+        // Light uses the shared palette even when no global palette is active.
+        // Preserve OS colors if High Contrast changes before the next refresh.
+        internal ThemePalette HeaderPalette => SystemInformation.HighContrast && (ActivePalette == null || !ActivePalette.HighContrast)
+            ? new ThemePalette(true) : ActivePalette ?? ThemePalette.LightChoices;
 
         internal void DrawChrome(Graphics graphics, ThemePalette p)
         {
@@ -102,7 +108,7 @@ namespace Azimuth
             Rectangle bounds = GetTabRect(index);
             if (bounds.Width <= 0 || bounds.Height <= 0) return;
             var state = index == SelectedIndex ? DrawItemState.Selected : DrawItemState.None;
-            ThemeManager.DrawTabHeader(this, new DrawItemEventArgs(graphics, Font, bounds, index, state));
+            ThemeManager.DrawTabHeader(this, new DrawItemEventArgs(graphics, Font, bounds, index, state), p);
             using (var border = new Pen(p.Border))
                 graphics.DrawRectangle(border, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
         }

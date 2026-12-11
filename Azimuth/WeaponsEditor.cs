@@ -92,30 +92,32 @@ namespace Azimuth
                     name = "TBullets.txt + TLaser.txt";
                 }
                 else TypeOverrideFile.Write(Path.Combine(MayhemFolder, name), output);
-                MessageBox.Show(this, X3Utils.Ui("Randomizer.Success", count, name), Text);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Randomizer.Success", count, name), X3Utils.Ui("WeaponsEditor.Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information, width: 300);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, X3Utils.Ui("Randomizer.Failed", ex.Message), Text,
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Randomizer.Failed", ex.Message), X3Utils.Ui("WeaponsEditor.Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
             finally { btnDoIt.Enabled = true; }
         }
 
         private void btnRestore_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, X3Utils.Ui("Randomizer.RestoreConfirm"), Text,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
+            if (NativeTaskDialog.Show(this, X3Utils.Ui("Randomizer.RestoreConfirm"), X3Utils.Ui("WeaponsEditor.Title"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Dialog.RemoveOverridesQuestion"), width: 320)
                 != DialogResult.Yes) return;
             try
             {
                 TypeOverrideFile.RemoveOverrides(MayhemFolder);
-                MessageBox.Show(this, X3Utils.Ui("Randomizer.Restored"), Text);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Randomizer.Restored"), X3Utils.Ui("WeaponsEditor.Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information, width: 300);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, X3Utils.Ui("Randomizer.Failed", ex.Message), Text,
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Randomizer.Failed", ex.Message), X3Utils.Ui("WeaponsEditor.Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
         }
 

@@ -67,7 +67,12 @@ namespace Azimuth
                 option.CheckedChanged += UpdateVoidPreview;
             BindGenerationPreferences();
             pictureBox1.MouseClick += MapCellMouseClick;
-            toolStrip1.Renderer = new ActiveToolStripRenderer();
+            var lightRenderer = new ActiveToolStripRenderer();
+            toolStrip1.Renderer = lightRenderer;
+            // Explicit popup renderers are captured and restored with the Light appearance.
+            btnHelpMenu.DropDown.Renderer = lightRenderer;
+            miLanguage.DropDown.Renderer = lightRenderer;
+            miAppearance.DropDown.Renderer = lightRenderer;
             UpdateAppearanceMenu();
 
             FormattedToolTip.Configure(toolTip1);
@@ -264,8 +269,8 @@ namespace Azimuth
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, ex.Message, X3Utils.Ui("Form1.PNGExportFailed"),
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    NativeTaskDialog.Show(this, ex.Message, X3Utils.Ui("Form1.PNGExportFailed"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
                 }
             }
         }
@@ -488,6 +493,7 @@ namespace Azimuth
                 xenonSlider.Value = configuredXenonPercent;
                 int fogPercent = generationPreferences.GetInt("FogPercent");
                 tbFog.Value = fogPercent / 25;
+                UpdateFogPreview();
                 X3Galaxy.Instance.GalaxyCreationSettings.FogLevelPercent = fogPercent;
                 UpdateXenonPreview(this, EventArgs.Empty);
                 UpdateVoidPreview(this, EventArgs.Empty);
@@ -499,8 +505,8 @@ namespace Azimuth
         {
             bool loaded = X3Galaxy.Instance.Sectors.Count > 0;
             string prompt = X3Utils.Ui(loaded ? "Form1.ResetGenerationLoaded" : "Form1.ResetGenerationConfirm");
-            if (MessageBox.Show(this, prompt, miResetGenerationPreferences.Text,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            if (NativeTaskDialog.Show(this, prompt, X3Utils.Ui("Dialog.GenerationPreferences"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui(loaded ? "Dialog.ResetPreferencesNextSessionQuestion" : "Dialog.ResetPreferencesQuestion"), width: 300) != DialogResult.Yes) return;
             try
             {
                 generationPreferences.Reset();
@@ -509,8 +515,14 @@ namespace Azimuth
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                MessageBox.Show(this, ex.Message, miResetGenerationPreferences.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                NativeTaskDialog.Show(this, ex.Message, X3Utils.Ui("Dialog.GenerationPreferences"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
+        }
+
+        private void UpdateFogPreview()
+        {
+            lblFog.Text = string.Format(X3Utils.GetLocalizedText("Form1.FogPercent") ?? "Fog {0}%", tbFog.Value * 25);
         }
 
         private void UpdateXenonPreview(object sender, EventArgs e)
@@ -540,6 +552,7 @@ namespace Azimuth
         private void SetupLocalization()
         {
             X3Utils.SetControlChildrenText(this);
+            UpdateFogPreview();
             miLanguage.Text = X3Utils.Ui("Form1.LanguageMenu");
 
             toolTip1.SetToolTip(btnGenerateSystems, X3Utils.GetLocalizedText("{Tips.BtnGenerateSystems}"));
@@ -627,8 +640,8 @@ namespace Azimuth
             try { ThemeManager.Select(mode); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, X3Utils.Ui("Form1.ThemeSaveFailed", ex.Message),
-                    X3Utils.Ui("Form1.miAppearance"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Form1.ThemeSaveFailed", ex.Message), X3Utils.Ui("Form1.miAppearance"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
             UpdateAppearanceMenu();
         }
@@ -643,9 +656,8 @@ namespace Azimuth
                     "Localizations", "Localizations_Russian07.json");
                 if (!File.Exists(russianFile))
                 {
-                    MessageBox.Show(this, X3Utils.Ui("Form1.LanguageFileMissing", russianFile),
-                        X3Utils.Ui("Form1.LanguageMenu"), MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    NativeTaskDialog.Show(this, X3Utils.Ui("Form1.LanguageFileMissing", russianFile), X3Utils.Ui("Form1.LanguageMenu"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 320);
                     return;
                 }
             }
@@ -663,9 +675,8 @@ namespace Azimuth
                 X3Galaxy.Instance.LocalizationDictionary = previousCatalog;
                 try { RefreshLocalizedInterface(X3Utils.GetUiLanguage()); }
                 catch { /* Preserve the original error and show it below. */ }
-                MessageBox.Show(this, X3Utils.Ui("Form1.LanguageSaveFailed", ex.Message),
-                    X3Utils.Ui("Form1.LanguageMenu"), MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Form1.LanguageSaveFailed", ex.Message), X3Utils.Ui("Form1.LanguageMenu"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
         }
 
@@ -808,9 +819,8 @@ namespace Azimuth
         internal static bool ConfirmDiscard(IWin32Window owner, string action)
         {
             return !X3Galaxy.Instance.HasUnsavedChanges ||
-                MessageBox.Show(owner, X3Utils.Ui("Form1.ThisGalaxyHasUnsavedChangesContinueAnd", action),
-                    X3Utils.Ui("Form1.UnsavedGalaxy"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                    MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+                NativeTaskDialog.Show(owner, string.Empty, X3Utils.Ui("Form1.UnsavedGalaxy"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Form1.ThisGalaxyHasUnsavedChangesContinueAnd", action), width: 260) == DialogResult.Yes;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -841,7 +851,8 @@ namespace Azimuth
             {
                 settings.LimitedEnclaves = previousLimited;
                 settings.BorderGateDensity = previousDensity;
-                MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, ex.Message, X3Utils.Ui("Dialog.GateGenerationFailed"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 320);
             }
             pictureBox1.Refresh();
             CheckMapValidity();
@@ -889,7 +900,8 @@ namespace Azimuth
             }
             catch(Exception a2)
             {
-                MessageBox.Show(a2.Message);
+                NativeTaskDialog.Show(this, a2.Message, X3Utils.Ui("Dialog.GenerationFailed"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
                 return;
             }
 
@@ -904,19 +916,16 @@ namespace Azimuth
             }
             catch (Exception a3)
             {
-                MessageBox.Show(a3.Message);
+                NativeTaskDialog.Show(this, a3.Message, X3Utils.Ui("Dialog.GenerationFailed"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
                 return;
             }
 
             // Check for unsaved manual edits before generating the galaxy.
             var galaxy = X3Galaxy.Instance;
             if (galaxy.HasUnsavedManualEdits &&
-                MessageBox.Show(this,
-                    X3Utils.Ui("Form1.GenerateANewGalaxyAndDiscardYour"),
-                    X3Utils.Ui("Form1.ReplaceGalaxy"),
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Warning,
-                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                NativeTaskDialog.Show(this, string.Empty, X3Utils.Ui("Form1.ReplaceGalaxy"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Form1.GenerateANewGalaxyAndDiscardYour"), width: 260) != DialogResult.Yes)
             {
                 return;
             }
@@ -986,7 +995,8 @@ namespace Azimuth
                 if (result != DialogResult.OK)
                 {
                     Message(result == DialogResult.Cancel ? X3Utils.Ui("Generator.Cancelled") : X3Utils.Ui("Generator.PreviousRetained"));
-                    if (progress.Failure != null) MessageBox.Show(this, progress.Failure.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    if (progress.Failure != null) NativeTaskDialog.Show(this, progress.Failure.Message, X3Utils.Ui("Dialog.GenerationFailed"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 320);
                     EnableButtons(); CheckMapValidity();
                     return;
                 }
@@ -1492,11 +1502,12 @@ namespace Azimuth
         {
             // Choose a different mayhem 3 root folder.
             // Ensure AP.EXE is there.
-            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK)
+            if (NativeFolderDialog.TrySelect(this, folderBrowserDialog1, m_CurX3RootFolder, out string selectedPath))
             {
-                if (File.Exists(folderBrowserDialog1.SelectedPath + "\\X3AP.exe"))
+                if (File.Exists(Path.Combine(selectedPath, "X3AP.exe")))
                 {
-                    m_CurX3RootFolder = folderBrowserDialog1.SelectedPath + "\\";
+                    m_CurX3RootFolder = selectedPath.EndsWith("\\", StringComparison.Ordinal)
+                        ? selectedPath : selectedPath + "\\";
                     lblX3RootFolder.Text = string.IsNullOrWhiteSpace(m_CurX3RootFolder) ? X3Utils.Ui("Form1.SetFolder") : m_CurX3RootFolder;
 
                     // SAVE IT TO SETTINGS.
@@ -1514,7 +1525,8 @@ namespace Azimuth
                 else
                 {
                     string msgg = X3Utils.GetLocalizedText("{InvalidPath}");
-                    MessageBox.Show(msgg);
+                    NativeTaskDialog.Show(this, msgg, X3Utils.Ui("Dialog.InstallationFolder"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -1522,19 +1534,20 @@ namespace Azimuth
         private void btnX3SaveGameFolder_Click(object sender, EventArgs e)
         {
             // Reuse the user's configured location; otherwise start near X3AP's save folder.
-            folderBrowserDialog1.SelectedPath = Directory.Exists(m_CurSaveGameFolder)
+            string initialFolder = Directory.Exists(m_CurSaveGameFolder)
                 ? m_CurSaveGameFolder
                 : X3Utils.FindSuggestedX3SaveDirectory();
 
-            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK)
+            if (NativeFolderDialog.TrySelect(this, folderBrowserDialog1, initialFolder, out string selectedPath))
             {
-                if (!folderBrowserDialog1.SelectedPath.EndsWith("save"))
+                if (!selectedPath.EndsWith("save"))
                 {
                     string msgg = X3Utils.GetLocalizedText("{InvalidSaveFolder}");
-                    MessageBox.Show(msgg);
+                    NativeTaskDialog.Show(this, msgg, X3Utils.Ui("Dialog.SaveFolder"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                m_CurSaveGameFolder = folderBrowserDialog1.SelectedPath + "\\";
+                m_CurSaveGameFolder = selectedPath + "\\";
 
                 // Strip out user name because I'm doing video's.
 #if DEBUG
@@ -1602,7 +1615,8 @@ namespace Azimuth
             {
                 if (!ownsDialog)
                 {
-                    MessageBox.Show(X3Utils.Ui("Form1.AnotherAzimuthWindowAlreadyHasSaveLoad"));
+                    NativeTaskDialog.Show(this, X3Utils.Ui("Form1.AnotherAzimuthWindowAlreadyHasSaveLoad"), X3Utils.Ui("Dialog.SaveLoad"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 try
@@ -1789,6 +1803,7 @@ namespace Azimuth
                     X3Galaxy.Instance.GalaxyCreationSettings.XenonPercent, configuredXenonPercent);
                 voidSlider.Value = X3Galaxy.Instance.GalaxyCreationSettings.EffectiveVoidPercent;
                 tbFog.Value = X3Galaxy.Instance.GalaxyCreationSettings.FogLevelPercent / 25;
+                UpdateFogPreview();
 
                 UpdateRelationsGrid();
                 pictureBox1.Refresh();
@@ -1957,6 +1972,7 @@ namespace Azimuth
 
         private void tbFog_ValueChanged(object sender, EventArgs e)
         {
+            UpdateFogPreview();
             if (!rememberPreferenceChanges) return;
 
             int fog = tbFog.Value * 25;
@@ -2113,11 +2129,16 @@ namespace Azimuth
                     }
                 }
                 using (var editor = new GameConfigEditor(folder, language))
+                {
+                    // Apply the palette before the first visible frame, as in SectorEdit.
+                    ThemeManager.PrepareForShow(editor);
                     editor.ShowDialog(this);
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, X3Utils.Ui("Form1.CouldNotOpenConfiguration"));
+                NativeTaskDialog.Show(this, ex.Message, X3Utils.Ui("Form1.CouldNotOpenConfiguration"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
         }
 
@@ -2144,7 +2165,8 @@ namespace Azimuth
                 if (choices.Count == 0)
                 {
                     string reason = !rules.CountAllowed(galaxy.Sectors.Count + 1) ? "Edit.Count" : rules.CurrentError() ?? "Edit.NoAddition";
-                    MessageBox.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Edit.Invalid")); return;
+                    NativeTaskDialog.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Form1.EditGalaxy"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning, mainInstruction: X3Utils.Ui("Edit.Invalid"), width: 260); return;
                 }
                 using (var chooser = new SectorOwnerDialog(choices.Keys))
                 {
@@ -2166,17 +2188,18 @@ namespace Azimuth
                             foreach (var other in galaxy.Sectors) other.Gates.RemoveAll(g => g.gx == cell.X && g.gy == cell.Y);
                             galaxy.Sectors.Remove(sector);
                         }
-                        MessageBox.Show(this, ex.Message, X3Utils.Ui("Form1.CouldNotAddSector")); return;
+                        NativeTaskDialog.Show(this, ex.Message, X3Utils.Ui("Form1.CouldNotAddSector"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320); return;
                     }
                 }
             }
             else
             {
                 string reason = rules.RemovalError(sector);
-                if (reason != null) { MessageBox.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Edit.Invalid")); return; }
-                if (MessageBox.Show(this, X3Utils.Ui("Form1.RemoveItsGatesAndAnyPreferredStart", sector.SectorName),
-                    X3Utils.Ui("Form1.EditGalaxy"), MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                if (reason != null) { NativeTaskDialog.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Form1.EditGalaxy"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, mainInstruction: X3Utils.Ui("Edit.Invalid"), width: 260); return; }
+                if (NativeTaskDialog.Show(this, string.Empty, X3Utils.Ui("Form1.EditGalaxy"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Form1.RemoveItsGatesAndAnyPreferredStart", sector.SectorName), width: 260) != DialogResult.Yes) return;
                 foreach (var other in galaxy.Sectors) other.Gates.RemoveAll(g => g.gx == cell.X && g.gy == cell.Y);
                 var starts = galaxy.GalaxyCreationSettings.StartSectors;
                 for (int i = 0; i < starts.GetLength(0); i++)
@@ -2254,6 +2277,7 @@ namespace Azimuth
                 {
                     editor.Initialize(sector);
                     editor.StartPosition = FormStartPosition.CenterScreen;
+                    ThemeManager.PrepareForShow(editor);
                     editor.ShowDialog(this);
                 }
                 UpdateSectorSearch(force: true);
@@ -2315,7 +2339,8 @@ namespace Azimuth
         {
             if (m_CurX3RootFolder == string.Empty)
             {
-                MessageBox.Show(X3Utils.Ui("Form1.YouHaveToSetYourMayhemRoot"));
+                NativeTaskDialog.Show(this, X3Utils.Ui("Form1.YouHaveToSetYourMayhemRoot"), X3Utils.Ui("CustomMusic.CustomMusic"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             CustomMusic cm = new CustomMusic(m_CurX3MusicFolder, m_CurX3RootFolder);
@@ -2341,9 +2366,8 @@ namespace Azimuth
 
             if (string.IsNullOrEmpty(executable) || !File.Exists(executable))
             {
-                MessageBox.Show(this, X3Utils.Ui("Form1.GameExecutableMissing"),
-                    X3Utils.Ui("Form1.StartGameFailed"), MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Form1.GameExecutableMissing"), X3Utils.Ui("Form1.StartGameFailed"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260);
                 TestRequiredFoldersSet();
                 return;
             }
@@ -2360,10 +2384,8 @@ namespace Azimuth
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this,
-                    X3Utils.Ui("Form1.GameLaunchError", ex.Message),
-                    X3Utils.Ui("Form1.StartGameFailed"), MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Form1.GameLaunchError", ex.Message), X3Utils.Ui("Form1.StartGameFailed"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
         }
 

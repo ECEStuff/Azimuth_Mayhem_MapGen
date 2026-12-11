@@ -1,70 +1,53 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{050195ED-5603-4964-BC41-933E17BAF1AC}</ProjectGuid>
     <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>Azimuth</RootNamespace>
     <AssemblyName>Azimuth</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <ProjectGuid>{050195ED-5603-4964-BC41-933E17BAF1AC}</ProjectGuid>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Platforms>AnyCPU</Platforms>
+    <Prefer32Bit>true</Prefer32Bit>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
-    <PublishUrl>C:\Publish\</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Disk</InstallFrom>
-    <UpdateEnabled>false</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>1</ApplicationRevision>
-    <ApplicationVersion>1.1.0.1</ApplicationVersion>
-    <UseApplicationTrust>false</UseApplicationTrust>
-    <PublishWizardCompleted>true</PublishWizardCompleted>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>7.3</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateResourceUsePreserializedResources>false</GenerateResourceUsePreserializedResources>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+    <ApplicationIcon>Icons\Azimuth.ico</ApplicationIcon>
+    <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+    <GenerateManifests>false</GenerateManifests>
+    <SignManifests>false</SignManifests>
+    <CopyDocumentationFilesFromPackages>true</CopyDocumentationFilesFromPackages>
+    <IsPackable>false</IsPackable>
+    <WarningLevel>4</WarningLevel>
+    <EmbeddedResourceUseDependentUponConvention>false</EmbeddedResourceUseDependentUponConvention>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>TRACE;DEBUG</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>false</DebugSymbols>
     <DebugType>none</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>bin\Release\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ApplicationIcon>Icons\Azimuth.ico</ApplicationIcon>
-  </PropertyGroup>
-  <PropertyGroup>
-    <GenerateManifests>false</GenerateManifests>
-    <SignManifests>false</SignManifests>
-  </PropertyGroup>
-  <PropertyGroup>
-    <TargetZone>LocalIntranet</TargetZone>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
+    <!-- Existing dependency version retained; restore through NuGet. -->
+    <PackageReference Include="Newtonsoft.Json" Version="[13.0.1]" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -76,175 +59,143 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ActiveToolStripRenderer.cs" />
-    <Compile Include="AppearanceMode.cs" />
-    <Compile Include="ThemePalette.cs" />
-    <Compile Include="ThemeComboBox.cs">
+    <!-- SDK compile globs include application source automatically. Keep standalone test harnesses and the previously uncompiled Tips.cs out. -->
+    <Compile Remove="tests\**\*.cs;Tips.cs;.vs_backup\**\*.cs" />
+    <EmbeddedResource Remove="tests\**\*.resx;.vs_backup\**\*.resx" />
+    <Compile Update="ThemeComboBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeChoicePainter.cs" />
-    <Compile Include="ThemeCheckBox.cs">
+    <Compile Update="ThemeGateButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeRadioButton.cs">
+    <Compile Update="ThemeSectorMarker.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeTrackBar.cs">
+    <Compile Update="ThemeCheckBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeNumericUpDown.cs">
+    <Compile Update="ThemeRadioButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeToolStripComboBox.cs">
+    <Compile Update="ThemeTrackBar.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeTabControl.cs">
+    <Compile Update="ThemeNumericUpDown.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeGroupBox.cs">
+    <Compile Update="ThemeToolStripComboBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeControlBorder.cs" />
-    <Compile Include="AboutDialog.cs">
+    <Compile Update="ThemeTabControl.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="ThemeGroupBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="AboutDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AboutDialog.Designer.cs">
+    <Compile Update="AboutDialog.Designer.cs">
       <DependentUpon>AboutDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="ThemeManager.cs" />
-    <Compile Include="ThemeFormState.cs" />
-    <Compile Include="ThemeStripColors.cs" />
-    <Compile Include="ThemeStripRenderer.cs" />
-    <Compile Include="ThemeToolStrip.cs">
+    <Compile Update="ThemeProgressBar.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeStripOverflow.cs">
+    <Compile Update="ThemeToolStrip.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="ThemeWindowFrame.cs" />
-    <Compile Include="FormattedToolTip.cs" />
-    <Compile Include="GameConfigEditor.cs">
+    <Compile Update="ThemeStripOverflow.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="GameConfigEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="GameConfigEditor.Designer.cs">
+    <Compile Update="GameConfigEditor.Designer.cs">
       <DependentUpon>GameConfigEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="ConfigPresetExportDialog.cs">
+    <Compile Update="ConfigPresetExportDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ConfigPresetExportDialog.Designer.cs">
+    <Compile Update="ConfigPresetExportDialog.Designer.cs">
       <DependentUpon>ConfigPresetExportDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="ConfigPresetImportDialog.cs">
+    <Compile Update="ConfigPresetImportDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ConfigPresetImportDialog.Designer.cs">
+    <Compile Update="ConfigPresetImportDialog.Designer.cs">
       <DependentUpon>ConfigPresetImportDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="ConfigSettingsGrid.cs">
+    <Compile Update="ConfigSettingsGrid.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="GameConfigFile.cs" />
-    <Compile Include="ConfigDefaultResolver.cs" />
-    <Compile Include="ApplicationSettings.cs" />
-    <Compile Include="GenerationPreferences.cs" />
-    <Compile Include="ConfigReferenceStore.cs" />
-    <Compile Include="ConfigResourceLanguages.cs" />
-    <Compile Include="ConfigLanguageDialog.cs">
+    <Compile Update="ConfigLanguageDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ConfigLanguageDialog.Designer.cs">
+    <Compile Update="ConfigLanguageDialog.Designer.cs">
       <DependentUpon>ConfigLanguageDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="BodGen.cs" />
-    <Compile Include="CustomMusic.cs">
+    <Compile Update="CustomMusic.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="CustomMusic.Designer.cs">
+    <Compile Update="CustomMusic.Designer.cs">
       <DependentUpon>CustomMusic.cs</DependentUpon>
     </Compile>
-    <Compile Include="ECompany.cs" />
-    <Compile Include="EFood.cs" />
-    <Compile Include="EGalaxyExpansion.cs" />
-    <Compile Include="EGateDensity.cs" />
-    <Compile Include="EGateDirection.cs" />
-    <Compile Include="ENodeType.cs" />
-    <Compile Include="EQuadrant.cs" />
-    <Compile Include="ERace.cs" />
-    <Compile Include="ERelationship.cs" />
-    <Compile Include="Extensions.cs" />
-    <Compile Include="FirstRun.cs">
+    <Compile Update="FirstRun.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FirstRun.Designer.cs">
+    <Compile Update="FirstRun.Designer.cs">
       <DependentUpon>FirstRun.cs</DependentUpon>
     </Compile>
-    <Compile Include="Form1.cs">
+    <Compile Update="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
+    <Compile Update="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="GalaxySettings.cs" />
-    <Compile Include="GateNetworkReport.cs" />
-    <Compile Include="Generator.cs" />
-    <Compile Include="TerritoryPlanner.cs" />
-    <Compile Include="GalaxyEditRules.cs" />
-    <Compile Include="SectorOwnershipRules.cs" />
-    <Compile Include="SectorOwnerDialog.cs">
+    <Compile Update="SectorOwnerDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="GenerationProgressDialog.cs">
+    <Compile Update="GenerationProgressDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AssemblyTestAccess.cs" />
-    <Compile Include="LiveSaveOwner.cs" />
-    <Compile Include="Persist.cs">
+    <Compile Update="Persist.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Persist.Designer.cs">
+    <Compile Update="Persist.Designer.cs">
       <DependentUpon>Persist.cs</DependentUpon>
     </Compile>
-    <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="SectorData.cs" />
-    <Compile Include="SectorEdit.cs">
+    <Compile Update="SectorEdit.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="SectorEdit.Designer.cs">
+    <Compile Update="SectorEdit.Designer.cs">
       <DependentUpon>SectorEdit.cs</DependentUpon>
     </Compile>
-    <Compile Include="SystemListItem.cs" />
-    <Compile Include="TypeTable.cs" />
-    <Compile Include="ShipModifiers.cs" />
-    <Compile Include="ShipRandomizer.cs" />
-    <Compile Include="WeaponRandomizer.cs" />
-    <Compile Include="WeaponModifiers.cs" />
-    <Compile Include="TypeOverrideFile.cs" />
-    <Compile Include="X3MapPath.cs" />
-    <Compile Include="X3PathLocation.cs" />
-    <Compile Include="WeaponsEditor.cs">
+    <Compile Update="WeaponsEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="WeaponsEditor.Designer.cs">
+    <Compile Update="WeaponsEditor.Designer.cs">
       <DependentUpon>WeaponsEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="X3Asteroid.cs" />
-    <Compile Include="X3Background.cs" />
-    <Compile Include="X3Galaxy.cs" />
-    <Compile Include="X3Gate.cs" />
-    <Compile Include="GalaxyFileTransaction.cs" />
-    <Compile Include="X3Planet.cs" />
-    <Compile Include="X3Sector.cs" />
-    <Compile Include="X3Special.cs" />
-    <Compile Include="X3Sun.cs" />
-    <Compile Include="X3Utils.cs" />
-    <EmbeddedResource Include="AboutDialog.resx">
+    <Compile Update="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Preserve designer associations and explicit manifest resource names. -->
+    <EmbeddedResource Update="AboutDialog.resx">
       <DependentUpon>AboutDialog.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="GameConfigEditor.resx">
+    <EmbeddedResource Update="GameConfigEditor.resx">
       <DependentUpon>GameConfigEditor.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Icons\ShipsWeapons.ico">
@@ -253,39 +204,40 @@
     <EmbeddedResource Include="Icons\Config.ico">
       <LogicalName>Azimuth.Config.ico</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="CustomMusic.resx">
+    <EmbeddedResource Update="CustomMusic.resx">
       <DependentUpon>CustomMusic.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="FirstRun.resx">
+    <EmbeddedResource Update="FirstRun.resx">
       <DependentUpon>FirstRun.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Form1.resx">
+    <EmbeddedResource Update="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="Persist.resx">
+    <EmbeddedResource Update="Persist.resx">
       <DependentUpon>Persist.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
+    <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <EmbeddedResource Include="SectorEdit.resx">
+    <EmbeddedResource Update="SectorEdit.resx">
       <DependentUpon>SectorEdit.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="WeaponsEditor.resx">
+    <EmbeddedResource Update="WeaponsEditor.resx">
       <DependentUpon>WeaponsEditor.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Localizations.json">
       <LogicalName>Azimuth.English.json</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="HelpCustomMusic.txt">
+      <LogicalName>Azimuth.HelpCustomMusic.txt</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Explicit loose-file inventory preserves the portable release layout and copy policies. -->
     <None Include="Localizations.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -298,22 +250,12 @@
     <None Include="Localizations\README_07.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="packages.config" />
     <None Include="Properties\app.manifest" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-  </ItemGroup>
-  <ItemGroup>
     <None Include="App.config" />
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="ConfigDefaults\9972-L007.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -335,9 +277,6 @@
     <Content Include="Icons\Azimuth.ico" />
     <Content Include="Icons\CustomMusic.ico" />
     <Content Include="Design.txt" />
-    <EmbeddedResource Include="HelpCustomMusic.txt">
-      <LogicalName>Azimuth.HelpCustomMusic.txt</LogicalName>
-    </EmbeddedResource>
     <Content Include="HelpCustomMusic.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -376,17 +315,4 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  <ItemGroup>
-    <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
-      <Visible>False</Visible>
-      <ProductName>Microsoft .NET Framework 4.7.2 %28x86 and x64%29</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

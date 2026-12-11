@@ -83,23 +83,38 @@ namespace Azimuth
             using (var background = new SolidBrush(p.Panel)) g.FillRectangle(background, bounds);
             if (channel.Width > 0 && channel.Height > 0)
             {
-                int height = Math.Min(channel.Height, Math.Max(3, (int)Math.Round(4 * g.DpiY / 96f)));
-                var track = new Rectangle(channel.X, channel.Y + (channel.Height - height) / 2, channel.Width, height);
+                int trackHeight = Math.Min(channel.Height, Math.Max(3, (int)Math.Round(4 * g.DpiY / 96f)));
+                var track = new Rectangle(channel.X, channel.Y + (channel.Height - trackHeight) / 2, channel.Width, trackHeight);
                 track = Rectangle.Intersect(track, bounds);
-                using (var fill = new SolidBrush(enabled ? p.ControlOutline : p.Border)) g.FillRectangle(fill, track);
+                // The native light rail has a one-pixel outline and a recessed center.
+                using (var outline = new SolidBrush(enabled ? p.ControlOutline : p.Border))
+                    g.FillRectangle(outline, track);
+                int inset = Math.Max(1, (int)Math.Round(g.DpiX / 96f));
+                int insetY = Math.Max(1, (int)Math.Round(g.DpiY / 96f));
+                var interior = Rectangle.Inflate(track, -inset, -insetY);
+                if (interior.Width > 0 && interior.Height > 0)
+                    using (var fill = new SolidBrush(p.Input)) g.FillRectangle(fill, interior);
             }
-            thumb = Rectangle.Intersect(thumb, bounds);
             if (thumb.Width < 2 || thumb.Height < 2) return;
-            // Match the native horizontal thumb silhouette: straight shoulders and a downward point.
-			// Keep the native thumb bounds for hit testing.
-            int right = thumb.Right - 1, bottom = thumb.Bottom - 1;
-            int tip = Math.Min(Math.Max(1, thumb.Height / 3), Math.Max(1, thumb.Width / 2));
-            int shoulder = bottom - tip;
-            var shape = new[] { new Point(thumb.Left, thumb.Top), new Point(right, thumb.Top),
-                new Point(right, shoulder), new Point(thumb.Left + (thumb.Width - 1) / 2, bottom),
-                new Point(thumb.Left, shoulder) };
-            using (var fill = new SolidBrush(enabled ? p.Selection : p.Button)) g.FillPolygon(fill, shape);
-            using (var pen = new Pen(enabled ? p.ControlOutline : p.Border)) g.DrawPolygon(pen, shape);
+            // Native bounds include the lower clearance seen in the light thumb.
+            // Draw symmetric pixel rows so even widths end in two centered pixels.
+            int clearance = Math.Max(1, (int)Math.Round(g.DpiY / 96f));
+            int height = Math.Max(1, thumb.Height - clearance);
+            int taper = Math.Min(height - 1, (thumb.Width - 1) / 2);
+            var previousClip = g.Save();
+            try
+            {
+                g.SetClip(bounds, System.Drawing.Drawing2D.CombineMode.Intersect);
+                using (var fill = new SolidBrush(enabled ? p.Selection : p.ControlOutline))
+                {
+                    int bodyHeight = height - taper;
+                    g.FillRectangle(fill, thumb.Left, thumb.Top, thumb.Width, bodyHeight);
+                    for (int row = 1; row <= taper; row++)
+                        g.FillRectangle(fill, thumb.Left + row, thumb.Top + bodyHeight + row - 1,
+                            thumb.Width - 2 * row, 1);
+                }
+            }
+            finally { g.Restore(previousClip); }
         }
 
         [StructLayout(LayoutKind.Sequential)]

@@ -29,6 +29,24 @@ namespace Azimuth
         private IEnumerable<TabPage> InstalledPages => pages.TabPages.Cast<TabPage>().Where(files.ContainsKey);
         private bool saved;
 
+        // Buffer the entire dark editor's native child-window painting, not just individual controls. Keep Light and High Contrast on their normal path.
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var parameters = base.CreateParams;
+                var palette = ThemeManager.Palette;
+                if (palette != null && !palette.HighContrast &&
+                    System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime &&
+                    !DesignMode)
+                {
+                    const int WS_EX_COMPOSITED = 0x02000000;
+                    parameters.ExStyle |= WS_EX_COMPOSITED;
+                }
+                return parameters;
+            }
+        }
+
         public GameConfigEditor()
         {
             InitializeComponent();
@@ -65,9 +83,12 @@ namespace Azimuth
             WireEvents();
             Shown += (sender, e) =>
             {
+                // Reference restoration may open another modal dialog. Ensure its owner has finished painting first, then repaint after any resulting grid changes.
+                Refresh();
                 foreach (var tab in InstalledPages) RestoreRememberedReference(tab);
                 FilterRows();
                 UpdateDetails();
+                Refresh();
             };
         }
 
@@ -193,8 +214,8 @@ namespace Azimuth
             };
             restoreFile.Click += (s, e) => Run(() =>
             {
-                if (MessageBox.Show(this, X3Utils.Ui("GameConfigEditor.RestoreAllMatchingSettingsIn.Message", file.Page), X3Utils.Ui("GameConfigEditor.RestoreFileDefaults"),
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                if (NativeTaskDialog.Show(this, X3Utils.Ui("GameConfigEditor.RestoreAllMatchingSettingsIn.Message", file.Page), X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Dialog.ResetPageQuestion"), width: 300) == DialogResult.Yes)
                     ApplyValues(KnownDefaults());
             });
             cancelClose.Click += (s, e) => Close();
@@ -229,8 +250,8 @@ namespace Azimuth
                 if (saved) return;
                 bool unfinished = InstalledPages.Any(tab => !GridFor(tab).EndEdit());
                 if (unfinished || InstalledPages.Any(IsDirty))
-                    e.Cancel = MessageBox.Show(this, X3Utils.Ui("GameConfigEditor.DiscardUnsavedConfigurationChanges"), X3Utils.Ui("GameConfigEditor.CloseEditor"),
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+                    e.Cancel = NativeTaskDialog.Show(this, string.Empty, X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("GameConfigEditor.DiscardUnsavedConfigurationChanges"), width: 260) != DialogResult.Yes;
             };
         }
 
@@ -280,6 +301,8 @@ namespace Azimuth
             return candidate;
         }
 
+        // Native TaskDialog width is expressed in dialog units, not pixels.
+
         private void SelectReference()
         {
             if (!grid.EndEdit()) return;
@@ -287,8 +310,8 @@ namespace Azimuth
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
                 var candidate = OpenReference(file, dialog.FileName);
-                if (MessageBox.Show(this, X3Utils.Ui("Config.ReferenceConfirm", dialog.FileName), Text,
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                if (NativeTaskDialog.Show(this, X3Utils.Ui("Config.ReferenceConfirm", dialog.FileName), X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Config.ReferenceConfirm.Heading"), width: 300) != DialogResult.Yes) return;
                 references.Remember(file, candidate);
                 ApplyReference(activePage, candidate);
                 FilterRows();
@@ -307,8 +330,8 @@ namespace Azimuth
                 var candidate = OpenReference(installed, path);
                 if (!ConfigReferenceStore.Matches(record, installed, candidate))
                 {
-                    if (MessageBox.Show(this, X3Utils.Ui("Config.ReferenceChanged", installed.PathName, path), Text,
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                    if (NativeTaskDialog.Show(this, X3Utils.Ui("Config.ReferenceChanged", installed.PathName, path), X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Config.ReferenceChanged.Heading"), width: 320) != DialogResult.Yes) return;
                     references.Remember(installed, candidate);
                 }
                 ApplyReference(tab, candidate);
@@ -316,8 +339,8 @@ namespace Azimuth
             catch (Exception ex)
             {
                 // A missing, unreadable, or invalid record/reference must never prevent editing.
-                MessageBox.Show(this, X3Utils.Ui("Config.ReferenceUnavailable", installed.PathName, ex.Message), Text,
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Config.ReferenceUnavailable", installed.PathName, ex.Message), X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, mainInstruction: X3Utils.Ui("Config.ReferenceUnavailable.Heading"), width: 320);
             }
         }
 
@@ -428,8 +451,8 @@ namespace Azimuth
                 }
                 preset.Add(files[tab].Page, values);
             }
-            if (unknown > 0 && MessageBox.Show(this, X3Utils.Ui("Config.ExportUnknown", unknown), Text,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            if (unknown > 0 && NativeTaskDialog.Show(this, X3Utils.Ui("Config.ExportUnknown", unknown), X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Dialog.ExportPresetQuestion"), width: 280) != DialogResult.Yes) return;
             using (var dialog = new SaveFileDialog { Filter = X3Utils.Ui("GameConfigEditor.AzimuthPresetJson"),
                 FileName = preset.Count > 1 ? "mayhem-preset.json" : preset.Keys.Single() + "-preset.json" })
             {
@@ -470,8 +493,8 @@ namespace Azimuth
                     if (tab != null && (values.Count > 0 || !obj.HasValues)) matching.Add(tab, values);
                 }
                 if (matching.Count == 0) throw new InvalidDataException(X3Utils.Ui("GameConfigEditor.NoMatchingSettingIDs"));
-                if (unmatched.Count > 0 && MessageBox.Show(this, X3Utils.Ui("Config.UnmatchedPreset", string.Join(", ", unmatched)), Text,
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                if (unmatched.Count > 0 && NativeTaskDialog.Show(this, X3Utils.Ui("Config.UnmatchedPreset", string.Join(", ", unmatched)), X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Dialog.ImportPresetQuestion"), width: 340) != DialogResult.Yes) return;
                 bool resetBeforeImport;
                 using (var options = new ConfigPresetImportDialog())
                 {
@@ -519,7 +542,8 @@ namespace Azimuth
         private void Run(Action action)
         {
             try { action(); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, X3Utils.Ui("GameConfigEditor.ConfigurationEditor")); }
+            catch (Exception ex) { NativeTaskDialog.Show(this, ex.Message, X3Utils.Ui("GameConfigEditor.ConfigurationEditor"),
+                MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320); }
         }
     }
 }

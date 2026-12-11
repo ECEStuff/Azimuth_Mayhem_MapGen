@@ -76,46 +76,84 @@ namespace Azimuth
         // Load is not raised by the WinForms designer.
         internal static void Attach(Form form)
         {
-            form.Load += (s, e) => Apply(form);
+            form.Load += (s, e) => Apply(form, onLoad: true);
             form.HandleCreated += (s, e) => { if (States.TryGetValue(form, out _)) ThemeWindowFrame.Apply(form, effective == 1); };
         }
 
-        private static void Apply(Form form)
+        // Call after dialog data and localization are initialized, before ShowDialog.
+        internal static void PrepareForShow(Form form)
         {
             if (form.IsDisposed || form.Disposing) return;
             if (Palette == null && !States.TryGetValue(form, out _)) return;
             var state = States.GetValue(form, f => new ThemeFormState());
-            state.Apply(form, Palette);
+            state.PrepareForShow(form, Palette);
+            // If the native handle does not yet exist, Attach's HandleCreated handler styles it.
+            ThemeWindowFrame.Apply(form, effective == 1);
+        }
+
+        private static void Apply(Form form, bool onLoad = false)
+        {
+            if (form.IsDisposed || form.Disposing) return;
+            if (Palette == null && !States.TryGetValue(form, out _)) return;
+            var state = States.GetValue(form, f => new ThemeFormState());
+            if (onLoad) state.ApplyOnLoad(form, Palette);
+            else state.Apply(form, Palette);
             ThemeWindowFrame.Apply(form, effective == 1);
         }
 
         // The configuration tab headers are always owner-drawn. Switching the native
         // DrawMode while a cell is being edited could recreate the tab window handle.
-        internal static void DrawTabHeader(TabControl tabs, DrawItemEventArgs e)
+        internal static void DrawTabHeader(TabControl tabs, DrawItemEventArgs e, ThemePalette paintPalette = null)
         {
             if (e.Index < 0 || e.Index >= tabs.TabCount) return;
             var page = tabs.TabPages[e.Index];
             bool selected = e.Index == tabs.SelectedIndex;
-            var palette = tabs is ThemeTabControl themed ? themed.ActivePalette : Palette;
-            Color text;
+            var palette = paintPalette ?? (tabs is ThemeTabControl themed
+                ? (themed.UseCustomHeader ? themed.HeaderPalette : null) : Palette);
             if (palette == null)
             {
+                // Native owner-draw fallback (e.g. designer). The runtime chrome supplies an explicit palette in every appearance mode.
                 if (TabRenderer.IsSupported)
                     TabRenderer.DrawTabItem(e.Graphics, e.Bounds,
                         !page.Enabled ? TabItemState.Disabled : selected ? TabItemState.Selected : TabItemState.Normal);
                 else
                     ControlPaint.DrawButton(e.Graphics, e.Bounds, selected ? ButtonState.Normal : ButtonState.Flat);
-                text = page.Enabled ? SystemColors.ControlText : SystemColors.GrayText;
+                TextRenderer.DrawText(e.Graphics, page.Text, tabs.Font, e.Bounds,
+                    page.Enabled ? SystemColors.ControlText : SystemColors.GrayText,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                if (selected && tabs.Focused) ControlPaint.DrawFocusRectangle(e.Graphics, e.Bounds);
+                return;
             }
-            else
+            bool focus = selected && (tabs is ThemeTabControl custom ? custom.HeaderFocusCue : tabs.Focused);
+            DrawFlatTabHeader(e.Graphics, e.Bounds, tabs.Font, page.Text, palette, selected, page.Enabled, focus);
+        }
+
+        internal static void DrawFlatTabHeader(Graphics graphics, Rectangle bounds, Font font, string caption,
+            ThemePalette palette, bool selected, bool enabled, bool focus)
+        {
+            if (bounds.Width < 1 || bounds.Height < 1) return;
+            // High Contrast keeps the user's full system selection colors, but not the native raised/expanded selected-tab outline.
+            bool fullHighlight = palette.HighContrast && selected && enabled;
+            Color back = fullHighlight ? palette.Selection : palette.Panel;
+            Color fore = !enabled ? palette.Muted : fullHighlight ? palette.SelectionText : palette.Text;
+            using (var fill = new SolidBrush(back)) graphics.FillRectangle(fill, bounds);
+
+            // Reserve the same space for all headers, so the text never shifts when selection changes. The indicator stays within the tab bounds.
+            int height = Math.Max(1, (int)Math.Round(3 * graphics.DpiY / 96f));
+            int inset = Math.Max(2, (int)Math.Round(4 * graphics.DpiX / 96f));
+            height = Math.Min(height, Math.Max(1, bounds.Height / 4));
+            var textBounds = Rectangle.FromLTRB(bounds.Left + 1, bounds.Top + 1,
+                bounds.Right - 1, Math.Max(bounds.Top + 1, bounds.Bottom - height - 1));
+            if (textBounds.Width > 0 && textBounds.Height > 0)
             {
-                using (var fill = new SolidBrush(selected ? palette.Selection : palette.Panel))
-                    e.Graphics.FillRectangle(fill, e.Bounds);
-                text = selected ? palette.SelectionText : page.Enabled ? palette.Text : palette.Muted;
+                TextRenderer.DrawText(graphics, caption, font, textBounds, fore,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                if (focus && enabled) ControlPaint.DrawFocusRectangle(graphics, textBounds, fore, back);
             }
-            TextRenderer.DrawText(e.Graphics, page.Text, tabs.Font, e.Bounds, text,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            if (selected && tabs.Focused) ControlPaint.DrawFocusRectangle(e.Graphics, e.Bounds);
+            if (selected && enabled && !palette.HighContrast && bounds.Width > 2 * inset && bounds.Height > height + 1)
+                using (var accent = new SolidBrush(palette.Selection))
+                    graphics.FillRectangle(accent, bounds.Left + inset, bounds.Bottom - height - 1,
+                        bounds.Width - 2 * inset, height);
         }
 
         // Dynamic labels retain their current semantic state across theme switches.

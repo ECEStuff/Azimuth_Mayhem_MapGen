@@ -26,6 +26,7 @@ namespace Azimuth
             X3Utils.SetControlChildrenText(this);
             Text = X3Utils.Ui("CustomMusic.Title");
             btnOk.DialogResult = DialogResult.None;
+            lblFolderName.Text = string.Empty; // A folder path is data, not a localized caption.
             LoadHelpText();
         }
 
@@ -36,7 +37,7 @@ namespace Azimuth
             X3Utils.SetControlChildrenText(this);
             Text = X3Utils.Ui("CustomMusic.Title");
             btnOk.DialogResult = DialogResult.None;
-            lblFolderName.Text = existingFolder;
+            lblFolderName.Text = existingFolder ?? string.Empty;
             m_x3root = x3root;
             LoadHelpText();
         }
@@ -69,15 +70,15 @@ namespace Azimuth
 
         private void btnSelectFolder_Click(object sender, EventArgs e)
         {
-            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK)
+            if (NativeFolderDialog.TrySelect(this, folderBrowserDialog1, lblFolderName.Text, out string selectedPath))
             {
-                if (Directory.Exists(folderBrowserDialog1.SelectedPath))
+                if (Directory.Exists(selectedPath))
                 {
-                    lblFolderName.Text = folderBrowserDialog1.SelectedPath;
+                    lblFolderName.Text = selectedPath;
                 }
                 else
                 {
-                    lblFolderName.Text = X3Utils.Ui("CustomMusic.None");
+                    lblFolderName.Text = string.Empty;
                 }
             }
         }
@@ -88,7 +89,8 @@ namespace Azimuth
 
             if (!Directory.Exists(folder))
             {
-                MessageBox.Show(X3Utils.Ui("CustomMusic.CustomMusicFolderDoesNotExist"));
+                NativeTaskDialog.Show(this, X3Utils.Ui("CustomMusic.CustomMusicFolderDoesNotExist"), X3Utils.Ui("CustomMusic.CustomMusic"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -98,8 +100,8 @@ namespace Azimuth
 
                 if (sources.Length < 10)
                 {
-                    MessageBox.Show(
-                        X3Utils.Ui("CustomMusic.YouNeedAtLeastMPFilesIn"));
+                    NativeTaskDialog.Show(this, X3Utils.Ui("CustomMusic.YouNeedAtLeastMPFilesIn"), X3Utils.Ui("CustomMusic.CustomMusic"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -174,7 +176,8 @@ namespace Azimuth
 
                 if (sourceById.Count < 10)
                 {
-                    MessageBox.Show(X3Utils.Ui("CustomMusic.CustomMusicRequiresAtLeastUniqueUsable"));
+                    NativeTaskDialog.Show(this, X3Utils.Ui("CustomMusic.CustomMusicRequiresAtLeastUniqueUsable"), X3Utils.Ui("CustomMusic.CustomMusic"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -188,11 +191,8 @@ namespace Azimuth
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    X3Utils.Ui("CustomMusic.CustomMusicImportRejected.Message", ex.Message),
-                    X3Utils.Ui("CustomMusic.CustomMusic"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("CustomMusic.CustomMusicImportRejected.Message", ex.Message), X3Utils.Ui("CustomMusic.CustomMusic"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, mainInstruction: X3Utils.Ui("Dialog.MusicImportFailed"), width: 320);
             }
         }
 

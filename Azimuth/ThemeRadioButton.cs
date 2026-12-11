@@ -8,24 +8,28 @@ namespace Azimuth
     {
         internal ThemePalette ActivePalette { get; set; }
 
+        internal ThemePalette ChoicePalette => ThemeChoicePainter.ResolvePalette(ActivePalette,
+            DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime ||
+            SystemInformation.HighContrast);
+
         protected override void OnMouseEnter(System.EventArgs e)
         {
             base.OnMouseEnter(e);
-            if (ActivePalette != null && !ActivePalette.HighContrast) Invalidate();
+            if (ChoicePalette != null) Invalidate();
         }
 
         protected override void OnMouseLeave(System.EventArgs e)
         {
             base.OnMouseLeave(e);
-            if (ActivePalette != null && !ActivePalette.HighContrast) Invalidate();
+            if (ChoicePalette != null) Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            var p = ActivePalette;
+            var p = ChoicePalette;
             // Current designer controls use the standard glyph layout. 
 			// Keep native rendering for button-style or nonstandard alignments.
-            if (p == null || p.HighContrast || Appearance != Appearance.Normal ||
+            if (p == null || Appearance != Appearance.Normal ||
                 CheckAlign != System.Drawing.ContentAlignment.MiddleLeft || Image != null ||
                 FlatStyle == FlatStyle.System)
             {

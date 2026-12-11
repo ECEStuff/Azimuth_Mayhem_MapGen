@@ -263,7 +263,8 @@ namespace Azimuth
             }
             else
             {
-                MessageBox.Show(X3Utils.Ui("Persist.WarningTheFolderYouSpecifiedForX", m_CurX3RootFolder));
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.WarningTheFolderYouSpecifiedForX", m_CurX3RootFolder), X3Utils.Ui("Dialog.InstallationFolder"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 320);
                 return;
             }
 
@@ -377,8 +378,8 @@ namespace Azimuth
                 var previous = ReadLiveOwner();
                 string prior = previous == null ? X3Utils.Ui("Persist.Unknown") : previous.GalaxyName + X3Utils.Ui("Persist.In.Message", previous.InstallRoot);
                 string question = X3Utils.Ui("Persist.SaveFolderRecordedOwner.Message", m_X3SaveFolder, prior, slots, owner.GalaxyName, owner.InstallRoot);
-                if (MessageBox.Show(this, question, X3Utils.Ui("Persist.IdentifyCurrentSaves"), MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                if (NativeTaskDialog.Show(this, question, X3Utils.Ui("Dialog.SaveLoad"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Dialog.IdentifySavesQuestion"), width: 340) != DialogResult.Yes)
                     return;
 
                 GalaxyFileTransaction.Run(tx => WriteLiveOwner(tx, OwnerFile, owner));
@@ -386,7 +387,8 @@ namespace Azimuth
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, X3Utils.Ui("Persist.CouldNotIdentifyCurrentSaves"));
+                NativeTaskDialog.Show(this, ex.Message, X3Utils.Ui("Persist.CouldNotIdentifyCurrentSaves"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
             }
         }
 
@@ -415,20 +417,20 @@ namespace Azimuth
 
 
             string attributeError = new GalaxyEditRules(X3Galaxy.Instance).AttributeError();
-            if (attributeError != null) { MessageBox.Show(this, X3Utils.Ui(attributeError), X3Utils.Ui("Persist.InvalidGalaxy")); return; }
+            if (attributeError != null) { NativeTaskDialog.Show(this, X3Utils.Ui(attributeError), X3Utils.Ui("Persist.InvalidGalaxy"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260); return; }
             if (X3Galaxy.Instance.GalaxyCreationSettings.TerritorySeeds != null)
             {
                 string reason = new GalaxyEditRules(X3Galaxy.Instance).CurrentError();
-                if (reason != null) { MessageBox.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Persist.InvalidGalaxy")); return; }
+                if (reason != null) { NativeTaskDialog.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Persist.InvalidGalaxy"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260); return; }
             }
 
             // 1.77 - just double check that the map has at least one unknown enclave system.
             if (!X3Galaxy.HasUnknownEnclave())
             {
-                MessageBox.Show(
-                    X3Utils.Ui("Persist.ThisGalaxyCannotBeSavedBecauseIt"), X3Utils.Ui("Persist.InvalidGalaxy"), 
-                    MessageBoxButtons.OK, 
-                    MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.ThisGalaxyCannotBeSavedBecauseIt"), X3Utils.Ui("Persist.InvalidGalaxy"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 280);
                 return;
             }
 
@@ -437,10 +439,8 @@ namespace Azimuth
 
             if (network.GatelessSectors > 0 || network.OutsideLargestNetwork > 0 || network.MissingDestinations > 0 || network.MissingReturnGates > 0)
             {
-                MessageBox.Show(
-                    X3Utils.Ui("Persist.ThisGalaxyHasInvalidGateConnectionsPlease"), X3Utils.Ui("Persist.InvalidGalaxy"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.ThisGalaxyHasInvalidGateConnectionsPlease"), X3Utils.Ui("Persist.InvalidGalaxy"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260);
 
                 return;
             }
@@ -453,7 +453,8 @@ namespace Azimuth
             string name = tbGalaxyName.Text;
             if (!ValidGalaxyName(name))
             {
-                MessageBox.Show(X3Utils.Ui("Persist.EnterAValidFolderNameForThis"));
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.EnterAValidFolderNameForThis"), X3Utils.Ui("Dialog.SaveGalaxy"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -471,8 +472,8 @@ namespace Azimuth
                 {
                     string question = active ? X3Utils.GetLocalizedText("{UpdateActiveMapWarning}")
                         : X3Utils.Ui("Persist.OverwriteSavedGalaxy", name);
-                    if (MessageBox.Show(this, question, X3Utils.GetLocalizedText("{Warning}"),
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    if (NativeTaskDialog.Show(this, string.Empty, X3Utils.Ui("Dialog.SaveGalaxy"),
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: question, width: 280) != DialogResult.Yes)
                         return;
                 }
 
@@ -488,7 +489,8 @@ namespace Azimuth
             catch (Exception ex)
             {
                 galaxy.GalaxyCreationSettings.GalaxyName = previousName;
-                MessageBox.Show(X3Utils.Ui("Persist.CouldNotSaveGalaxy.Message", ex.Message));
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.CouldNotSaveGalaxy.Message", ex.Message), X3Utils.Ui("Dialog.SaveGalaxy"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
                 return;
             }
             finally
@@ -1166,11 +1168,8 @@ namespace Azimuth
             string language = X3Utils.GetLocalizedText("language_id_file");
             if (string.IsNullOrWhiteSpace(language))
             {
-                MessageBox.Show(
-                    X3Utils.Ui("Persist.UnableToDetermineTheSpeechFileLanguage"),
-                    X3Utils.Ui("Persist.SpeechIndexWarning"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.UnableToDetermineTheSpeechFileLanguage"), X3Utils.Ui("Persist.SpeechIndexWarning"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260);
                 return;
             }
 
@@ -1198,11 +1197,8 @@ namespace Azimuth
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    X3Utils.Ui("Persist.CouldNotDisableTheLegacySpeechFile.Message", ex.Message),
-                    X3Utils.Ui("Persist.SpeechIndexWarning"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.CouldNotDisableTheLegacySpeechFile.Message", ex.Message), X3Utils.Ui("Persist.SpeechIndexWarning"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 320);
             }
         }
 
@@ -1222,7 +1218,8 @@ namespace Azimuth
                 // Check the source before touching any savegames.
                 if (!Directory.Exists(source))
                 {
-                    MessageBox.Show(X3Utils.Ui("Persist.GalaxyFolderNotFound", source));
+                    NativeTaskDialog.Show(this, X3Utils.Ui("Persist.GalaxyFolderNotFound", source), X3Utils.Ui("Dialog.ActivateGalaxy"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 320);
                     return false;
                 }
 
@@ -1251,7 +1248,8 @@ namespace Azimuth
                     string reason = new GalaxyEditRules(savedGalaxy).CurrentError();
                     if (reason != null)
                     {
-                        MessageBox.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Persist.InvalidGalaxy"));
+                        NativeTaskDialog.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Persist.InvalidGalaxy"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260);
                         return false;
                     }
                 }
@@ -1259,10 +1257,8 @@ namespace Azimuth
 
                 if (!hasUnknownEnclave || network.GatelessSectors > 0 || network.OutsideLargestNetwork > 0 || network.MissingDestinations > 0 || network.MissingReturnGates > 0)
                 {
-                    MessageBox.Show(
-                        X3Utils.Ui("Persist.TheSavedGalaxyFailedValidationAndCannot"), X3Utils.Ui("Persist.InvalidGalaxy"),
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    NativeTaskDialog.Show(this, X3Utils.Ui("Persist.TheSavedGalaxyFailedValidationAndCannot"), X3Utils.Ui("Persist.InvalidGalaxy"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260);
 
                     return false;
                 }
@@ -1276,7 +1272,8 @@ namespace Azimuth
                 {
                     if (outgoing == null && Directory.GetFiles(m_X3SaveFolder, "*.sav").Length > 0)
                     {
-                        MessageBox.Show(this, X3Utils.Ui("Persist.OpenAzimuthForTheInstallationThatOwns.Message"));
+                        NativeTaskDialog.Show(this, X3Utils.Ui("Persist.OpenAzimuthForTheInstallationThatOwns.Message"), X3Utils.Ui("Dialog.ActivateGalaxy"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 300);
                         return false;
                     }
 
@@ -1287,8 +1284,8 @@ namespace Azimuth
                     if (!hasScopedBackup && Directory.Exists(oldFolder) && Directory.GetFiles(oldFolder, "*.sav").Length > 0)
                     {
                         string question = X3Utils.Ui("Persist.LegacyBackup.Message", oldFolder, mapname, target.InstallRoot);
-                        if (MessageBox.Show(this, question, X3Utils.Ui("Persist.IdentifyLegacyBackup"), MessageBoxButtons.YesNo,
-                            MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                        if (NativeTaskDialog.Show(this, question, X3Utils.Ui("Dialog.ActivateGalaxy"),
+                            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Dialog.LegacyBackupQuestion"), width: 340) != DialogResult.Yes)
                             return false;
                         legacyImport = oldFolder;
                     }
@@ -1326,11 +1323,8 @@ namespace Azimuth
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    X3Utils.Ui("Persist.CouldNotActivateGalaxy", mapname, ex.Message),
-                    X3Utils.Ui("Persist.GalaxyActivationFailed"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.CouldNotActivateGalaxy", mapname, ex.Message), X3Utils.Ui("Persist.GalaxyActivationFailed"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, width: 320);
                 return false;
             }
         }
@@ -1356,11 +1350,8 @@ namespace Azimuth
             if (string.Equals(selectedGalaxyName, GetActiveMap(),
                 StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show(
-                    X3Utils.Ui("Persist.YouCannotDeleteTheActiveGalaxyActivate"),
-                    X3Utils.Ui("Persist.CannotDeleteGalaxy"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                NativeTaskDialog.Show(this, X3Utils.Ui("Persist.YouCannotDeleteTheActiveGalaxyActivate"), X3Utils.Ui("Persist.CannotDeleteGalaxy"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260);
                 return;
             }
 
@@ -1375,9 +1366,9 @@ namespace Azimuth
 
             // Ask if they are sure first!
             string msg = X3Utils.Ui("Persist.ConfirmDeleteMap", selectedGalaxyName);
-            string warning = X3Utils.GetLocalizedText("{Warning}");
 
-            if (MessageBox.Show(msg, warning, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            if (NativeTaskDialog.Show(this, msg, X3Utils.Ui("Dialog.SaveLoad"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2, mainInstruction: X3Utils.Ui("Dialog.DeleteGalaxyQuestion"), width: 300) != DialogResult.Yes)
             {
                 return;
             }

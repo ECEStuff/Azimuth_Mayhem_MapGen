@@ -7,6 +7,14 @@ namespace Azimuth
 {
     internal sealed class ActiveToolStripRenderer : ToolStripProfessionalRenderer
     {
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+        {
+            Color mark = !e.Item.Enabled ? SystemColors.GrayText
+                : SystemInformation.HighContrast ? (e.Item.Selected ? SystemColors.HighlightText : SystemColors.MenuText)
+                : e.Item.Selected ? SystemColors.MenuText : ThemePalette.LightAccent;
+            ThemeStripRenderer.DrawMenuCheck(e.Graphics, e.ImageRectangle, mark);
+        }
+
         protected override void OnRenderButtonBackground(
             ToolStripItemRenderEventArgs e)
         {

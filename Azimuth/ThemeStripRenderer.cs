@@ -1,4 +1,6 @@
+using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace Azimuth
@@ -10,6 +12,20 @@ namespace Azimuth
         {
             p = palette;
             RoundedEdges = false;
+        }
+
+        internal bool UsesOpaqueToolbarBackground => !p.HighContrast;
+
+        protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+        {
+            if (UsesOpaqueToolbarBackground && e.ToolStrip is ThemeToolStrip && e.ToolStrip.BackgroundImage == null)
+            {
+                // A dark docked toolbar must initialize its entire background before item painting, including unused space and space under hosted controls.
+                using (var fill = new SolidBrush(p.Panel))
+                    e.Graphics.FillRectangle(fill, e.AffectedBounds);
+                return;
+            }
+            base.OnRenderToolStripBackground(e);
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
@@ -78,15 +94,35 @@ namespace Azimuth
 
         protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
         {
-            // A native black check image is difficult to see on a dark menu.
-            var r = e.ImageRectangle;
-            using (var pen = new Pen(p.SelectionText, 2f))
+            Color mark = !e.Item.Enabled ? p.Muted : e.Item.Selected ? p.SelectionText
+                : p.HighContrast ? p.Text : p.Selection;
+            DrawMenuCheck(e.Graphics, e.ImageRectangle, mark);
+        }
+
+        // Menus use a bare checkmark, not a second checkbox surface.
+        // The same shape is used by the native-looking Light renderer.
+        internal static void DrawMenuCheck(Graphics graphics, Rectangle bounds, Color color)
+        {
+            int size = Math.Min(bounds.Width, bounds.Height);
+            if (size < 5) return;
+            float x = bounds.Left + (bounds.Width - size) / 2f;
+            float y = bounds.Top + (bounds.Height - size) / 2f;
+            var state = graphics.Save();
+            try
             {
-                using (var fill = new SolidBrush(p.Selection)) e.Graphics.FillRectangle(fill, r);
-                e.Graphics.DrawLines(pen, new[] { new Point(r.Left + r.Width / 5, r.Top + r.Height / 2),
-                    new Point(r.Left + r.Width * 2 / 5, r.Top + r.Height * 3 / 4),
-                    new Point(r.Left + r.Width * 4 / 5, r.Top + r.Height / 4) });
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var pen = new Pen(color, Math.Max(1.4f, size * .13f)))
+                {
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+                    pen.LineJoin = LineJoin.Round;
+                    graphics.DrawLines(pen, new[] {
+                        new PointF(x + size * .24f, y + size * .51f),
+                        new PointF(x + size * .43f, y + size * .70f),
+                        new PointF(x + size * .77f, y + size * .30f) });
+                }
             }
+            finally { graphics.Restore(state); }
         }
     }
 }

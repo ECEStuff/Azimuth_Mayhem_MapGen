@@ -139,7 +139,7 @@ namespace Azimuth
 
             cbMaelstrom.Enabled = (int)cbOwner.SelectedValue == (int)ERace.Xenon;
             if (new GalaxyEditRules(galaxy).IsSeed(sector)) cbDejureOwner.Enabled = false;
-            ColorGates();
+            RefreshGateIndicators();
         }
 
         private void RefreshOwners()
@@ -193,28 +193,28 @@ namespace Azimuth
             base.OnFormClosed(e);
         }
 
-        private void ColorGates()
+        private void RefreshGateIndicators()
         {
-            btnGateEast.BackColor = Color.LightGray;
-            btnGateNorth.BackColor = Color.LightGray;
-            btnGateSouth.BackColor = Color.LightGray;
-            btnGateWest.BackColor = Color.LightGray;
+            btnGateEast.GateExists = false;
+            btnGateNorth.GateExists = false;
+            btnGateSouth.GateExists = false;
+            btnGateWest.GateExists = false;
             foreach (X3Gate gate in m_Sector.Gates)
             {
                 EGateDirection direction = (EGateDirection)gate.s;
                 switch (direction)
                 {
                     case EGateDirection.East:
-                        btnGateEast.BackColor = Color.Maroon;
+                        btnGateEast.GateExists = true;
                         break;
                     case EGateDirection.West:
-                        btnGateWest.BackColor = Color.Maroon;
+                        btnGateWest.GateExists = true;
                         break;
                     case EGateDirection.North:
-                        btnGateNorth.BackColor = Color.Maroon;
+                        btnGateNorth.GateExists = true;
                         break;
                     case EGateDirection.South:
-                        btnGateSouth.BackColor = Color.Maroon;
+                        btnGateSouth.GateExists = true;
                         break;
                 }
             }
@@ -303,23 +303,27 @@ namespace Azimuth
             if (!(cbOwner.SelectedValue is int)) return;
             int owner = (int)cbOwner.SelectedValue;
             string invalidOwner = new GalaxyEditRules(X3Galaxy.Instance).OwnerError(m_Sector, owner);
-            if (invalidOwner != null) { MessageBox.Show(this, X3Utils.Ui(invalidOwner), X3Utils.Ui("Edit.Invalid")); return; }
+            if (invalidOwner != null) { NativeTaskDialog.Show(this, X3Utils.Ui(invalidOwner), X3Utils.Ui("Dialog.SectorEditor"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning, mainInstruction: X3Utils.Ui("Edit.Invalid"), width: 260); return; }
             int dejowner = owner != m_Sector.r ? 0 : (int)cbDejureOwner.SelectedValue;
             if (!(cbProduction.SelectedValue is int) || !(cbConsumption.SelectedValue is int))
             {
-                MessageBox.Show(this, X3Utils.Ui("SectorEdit.SelectDifferentFoods"));
+                NativeTaskDialog.Show(this, X3Utils.Ui("SectorEdit.SelectDifferentFoods"), X3Utils.Ui("Dialog.SectorEditor"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             int production = (int)cbProduction.SelectedValue;
             int consumption = (int)cbConsumption.SelectedValue;
             int company = (int)cbCompany.SelectedValue;
             if (!SectorOwnershipRules.ValidDejure(owner, dejowner) || !SectorOwnershipRules.ValidCompany(owner, company))
-            { MessageBox.Show(this, X3Utils.Ui("Edit.InvalidAttributes")); return; }
+            { NativeTaskDialog.Show(this, X3Utils.Ui("Edit.InvalidAttributes"), X3Utils.Ui("Dialog.SectorEditor"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260); return; }
 
             if (production == consumption)
             {
                 string msgg = X3Utils.GetLocalizedText("{ProdConsumNotSame}");
-                MessageBox.Show(msgg);
+                NativeTaskDialog.Show(this, msgg, X3Utils.Ui("Dialog.SectorEditor"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (m_Sector.r != owner ||
@@ -448,7 +452,7 @@ namespace Azimuth
                     ToggleGate(EGateDirection.West);
                     break;
             }
-            ColorGates();
+            RefreshGateIndicators();
         }
 
         private void ToggleGate(EGateDirection direction)
@@ -459,18 +463,21 @@ namespace Azimuth
             int source = rules.Sectors.IndexOf(m_Sector);
             var existing = m_Sector.Gates.Find(g => g.s == (int)direction);
             X3Sector destination = existing == null ? galaxy.GetSectorInDirection(m_Sector, direction) : galaxy.GetSectorAt(existing.gx, existing.gy);
-            if (destination == null) { MessageBox.Show(this, X3Utils.Ui("Edit.Gates")); return; }
+            if (destination == null) { NativeTaskDialog.Show(this, X3Utils.Ui("Edit.Gates"), X3Utils.Ui("Dialog.SectorEditor"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260); return; }
             int dest = rules.Sectors.IndexOf(destination);
             if (existing != null) { graph[source].Remove(dest); graph[dest].Remove(source); }
             else
             {
                 var opposite = GalaxyEditRules.Direction(destination.x, destination.y, m_Sector.x, m_Sector.y);
                 if (destination.Gates.Any(g => g.s == (int)opposite))
-                { MessageBox.Show(this, X3Utils.Ui("SectorEdit.GateAlreadyInUse")); return; }
+                { NativeTaskDialog.Show(this, X3Utils.Ui("SectorEdit.GateAlreadyInUse"), X3Utils.Ui("Dialog.SectorEditor"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
                 graph[source].Add(dest); graph[dest].Add(source);
             }
             string reason = rules.GraphError(graph.Select(v => v.ToArray()).ToArray());
-            if (reason != null) { MessageBox.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Edit.Invalid")); return; }
+            if (reason != null) { NativeTaskDialog.Show(this, X3Utils.Ui(reason), X3Utils.Ui("Dialog.SectorEditor"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning, mainInstruction: X3Utils.Ui("Edit.Invalid"), width: 260); return; }
             if (existing != null) m_Sector.RemoveGates(destination); else m_Sector.AddGates(destination);
             galaxy.HasUnsavedChanges = galaxy.HasUnsavedManualEdits = true;
             RefreshOwners();
@@ -487,7 +494,8 @@ namespace Azimuth
                 string directory = Path.GetDirectoryName(openFileDialog1.FileName);
                 if (directory != openFileDialog1.InitialDirectory)
                 {
-                    MessageBox.Show(X3Utils.Ui("SectorEdit.PleaseChooseAFileFromTheSoundtrack"));
+                    NativeTaskDialog.Show(this, X3Utils.Ui("SectorEdit.PleaseChooseAFileFromTheSoundtrack"), X3Utils.Ui("SectorEdit.InvalidSectorMusic"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 string src = Path.GetFileName(openFileDialog1.FileName);
@@ -495,11 +503,8 @@ namespace Azimuth
 
                 if (!X3Utils.IsSectorMusicTrack(srcFile))
                 {
-                    MessageBox.Show(
-                        X3Utils.Ui("SectorEdit.ThisFileCannotBeAssignedAsSector"),
-                        X3Utils.Ui("SectorEdit.InvalidSectorMusic"),
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    NativeTaskDialog.Show(this, X3Utils.Ui("SectorEdit.ThisFileCannotBeAssignedAsSector"), X3Utils.Ui("SectorEdit.InvalidSectorMusic"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning, width: 260);
 
                     return;
                 }

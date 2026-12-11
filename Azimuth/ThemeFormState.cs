@@ -13,8 +13,30 @@ namespace Azimuth
         private readonly List<Action<ThemePalette>> style = new List<Action<ThemePalette>>();
         private readonly HashSet<Control> captured = new HashSet<Control>();
 
+        private bool preparedForShow;
+        private ThemePalette preparedPalette;
+
+        internal void PrepareForShow(Form form, ThemePalette palette)
+        {
+            Apply(form, palette);
+            preparedPalette = palette;
+            preparedForShow = true;
+        }
+
+        internal void ApplyOnLoad(Form form, ThemePalette palette)
+        {
+            // A prepared dialog already has this exact palette. 
+			// Avoid restoring Light and restyling its controls while the native window is being shown.
+            bool alreadyPrepared = preparedForShow && ReferenceEquals(preparedPalette, palette);
+            preparedForShow = false;
+            preparedPalette = null;
+            if (!alreadyPrepared) Apply(form, palette);
+        }
+
         internal void Apply(Form form, ThemePalette palette)
         {
+            preparedForShow = false;
+            preparedPalette = null;
             form.SuspendLayout();
             try
             {
@@ -31,10 +53,30 @@ namespace Azimuth
             }
         }
 
-        private void Capture(Control control)
+        private void Capture(Control control, bool ownsComboBorder = false)
         {
             if (!captured.Add(control)) return;
-            // The map is a data visualization, and gate buttons are semantic indicators.
+            // The progress indicator owns both its native fallback and its painted track.
+            if (control is ThemeProgressBar progress)
+            {
+                restore.Add(() => progress.ActivePalette = null);
+                style.Add(p => progress.ActivePalette = p);
+                return;
+            }
+            // Gate controls own their semantic colors; restore the palette, never the old gate state.
+            if (control is ThemeGateButton gate)
+            {
+                restore.Add(() => gate.ActivePalette = null);
+                style.Add(p => gate.ActivePalette = p);
+                return;
+            }
+            if (control is ThemeSectorMarker marker)
+            {
+                restore.Add(() => marker.ActivePalette = null);
+                style.Add(p => marker.ActivePalette = p);
+                return;
+            }
+            // The map is a data visualization; retain the legacy semantic button exclusion.
             if (control is PictureBox || control is Button && control.Name.StartsWith("btnGate", StringComparison.Ordinal)) return;
 
             Color back = control.BackColor;
@@ -80,7 +122,7 @@ namespace Azimuth
                 style.Add(p => { group.ActivePalette = p; group.Invalidate(); });
             }
             if (control is TextBoxBase || control is ListBox || control is UpDownBase || control is Panel ||
-                control is ComboBox || control is TabControl)
+                (control is ComboBox && !(control is ThemeComboBox) && !ownsComboBorder) || control is TabControl)
             {
                 ThemeControlBorder border = null;
                 restore.Add(() => { if (border != null) { border.Dispose(); border = null; } });
@@ -149,15 +191,27 @@ namespace Azimuth
                 restore.Add(() => page.UseVisualStyleBackColor = visual);
                 style.Add(p => page.UseVisualStyleBackColor = false);
             }
+            if (ThemeScrollBar.Supports(control)) CaptureScrollBarTheme(control);
             if (control is DataGridView grid)
             {
                 CaptureGrid(grid);
-                return; // Native scrollbars and transient editing controls are not ordinary children.
+                // Only the native scrollbar children receive the optional window theme.
+                // Do not capture/recolor transient editors as ordinary controls.
+                foreach (Control child in grid.Controls)
+                    if (child is ScrollBar) CaptureScrollBarTheme(child);
+                return;
             }
             if (control is ToolStrip strip) CaptureStrip(strip);
             // Native composite controls manage their own child widgets.
             if (control is ComboBox || control is UpDownBase || control is ToolStrip) return;
             foreach (Control child in control.Controls) Capture(child);
+        }
+
+        private void CaptureScrollBarTheme(Control control)
+        {
+            ThemeScrollBar nativeTheme = null;
+            restore.Add(() => { if (nativeTheme != null) { nativeTheme.Dispose(); nativeTheme = null; } });
+            style.Add(p => { if (!p.HighContrast) nativeTheme = new ThemeScrollBar(control); });
         }
 
         private void CaptureGrid(DataGridView grid)
@@ -249,7 +303,7 @@ namespace Azimuth
                     restore.Add(() => themedCombo.ActivePalette = null);
                     style.Add(p => themedCombo.ActivePalette = p);
                 }
-                if (item is ToolStripControlHost host) Capture(host.Control);
+                if (item is ToolStripControlHost host) Capture(host.Control, item is ThemeToolStripComboBox);
                 if (item is ToolStripDropDownItem menu && menu.HasDropDownItems) Capture(menu.DropDown);
             }
         }

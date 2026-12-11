@@ -10,56 +10,72 @@ namespace Azimuth
     [ToolboxItem(false)]
     public class ThemeComboBox : ComboBox
     {
-        internal ThemePalette ActivePalette { get; set; }
+        private ThemePalette palette;
+        private readonly ThemeControlBorder arrowBorder;
+        internal ThemePalette ActivePalette
+        {
+            get => palette;
+            set { palette = value; arrowBorder?.Refresh(); Invalidate(); }
+        }
+        internal ThemePalette ArrowPalette => ThemeArrowPainter.ForControl(this, palette);
 
         public ThemeComboBox()
         {
             DrawMode = DrawMode.OwnerDrawFixed;
+            // Keep one arrow-face hook through Light/Dark transitions and handle recreation.
+            arrowBorder = new ThemeControlBorder(this, () => ArrowPalette);
         }
 
         protected override void OnDrawItem(DrawItemEventArgs e)
         {
-            var p = ActivePalette;
-            bool disabled = !Enabled || (e.State & DrawItemState.Disabled) != 0;
-            bool selected = (e.State & DrawItemState.Selected) != 0;
-            Color background = p == null ? e.BackColor : selected && !disabled ? p.Selection : p.Input;
-            Color foreground = p == null ? (disabled ? SystemColors.GrayText : e.ForeColor)
-                : disabled ? p.Muted : selected ? p.SelectionText : p.HighContrast ? SystemColors.WindowText : p.Text;
-            using (var brush = new SolidBrush(background)) e.Graphics.FillRectangle(brush, e.Bounds);
-            string text = e.Index >= 0 && e.Index < Items.Count ? GetItemText(Items[e.Index]) : Text;
-            TextRenderer.DrawText(e.Graphics, text, Font, e.Bounds, foreground,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            if (!disabled) e.DrawFocusRectangle();
+            DrawChoiceItem(this, e, ActivePalette);
             base.OnDrawItem(e);
         }
 
-        // Windows can paint a disabled DropDownList with its own light background, without sending DrawItem. Cover only that non-interactive collapsed face.
-        protected override void WndProc(ref Message m)
+        // Focus and a selected popup row are different states.
+		// The closed field keeps its normal surface; the keyboard focus cue remains independent.
+        internal static bool ShowSelectionAccent(DrawItemState state, bool neutralClosedFace, bool disabled)
         {
-            base.WndProc(ref m);
-            var p = ActivePalette;
-            if (m.Msg != 0x000F || p == null || p.HighContrast || Enabled ||
-                DropDownStyle != ComboBoxStyle.DropDownList || !IsHandleCreated) return;
-            Rectangle rect = ClientRectangle;
-            if (rect.Width < 4 || rect.Height < 4) return;
-            using (var g = Graphics.FromHwnd(Handle))
-            using (var fill = new SolidBrush(p.Input))
-            using (var border = new Pen(p.Border))
-            using (var arrow = new SolidBrush(p.Muted))
-            {
-                g.FillRectangle(fill, rect);
-                g.DrawRectangle(border, 0, 0, rect.Width - 1, rect.Height - 1);
-                int arrowWidth = Math.Min(SystemInformation.VerticalScrollBarWidth, rect.Width / 2);
-                bool rtl = RightToLeft == RightToLeft.Yes;
-                int x = rtl ? arrowWidth / 2 : rect.Width - arrowWidth / 2;
-                int y = rect.Height / 2;
-                int half = Math.Max(2, Math.Min(4, arrowWidth / 4));
-                g.FillPolygon(arrow, new[] { new Point(x - half, y - 2), new Point(x + half, y - 2), new Point(x, y + 2) });
-                var textRect = new Rectangle(rtl ? arrowWidth + 2 : 3, 1, Math.Max(0, rect.Width - arrowWidth - 5), rect.Height - 2);
-                TextRenderer.DrawText(g, Text, Font, textRect, p.Muted,
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix |
-                    (rtl ? TextFormatFlags.RightToLeft | TextFormatFlags.Right : TextFormatFlags.Left));
-            }
+            return !disabled && (state & DrawItemState.Selected) != 0 &&
+                (!neutralClosedFace || (state & DrawItemState.ComboBoxEdit) == 0);
         }
+
+        internal static void DrawChoiceItem(ComboBox combo, DrawItemEventArgs e, ThemePalette p)
+        {
+            bool disabled = !combo.Enabled || (e.State & DrawItemState.Disabled) != 0;
+            bool collapsed = (e.State & DrawItemState.ComboBoxEdit) != 0;
+            bool nativeRequired = SystemInformation.HighContrast || (p != null && p.HighContrast);
+            bool neutralClosedFace = !nativeRequired && combo.DropDownStyle == ComboBoxStyle.DropDownList;
+            bool accent = ShowSelectionAccent(e.State, neutralClosedFace, disabled);
+            bool neutral = neutralClosedFace && collapsed;
+            Color back, fore;
+            if (nativeRequired)
+            {
+                back = accent ? SystemColors.Highlight : SystemColors.Window;
+                fore = disabled ? SystemColors.GrayText : accent ? SystemColors.HighlightText : SystemColors.WindowText;
+            }
+            else if (p != null)
+            {
+                back = accent ? p.Selection : p.Input;
+                fore = disabled ? p.Muted : accent ? p.SelectionText : p.Text;
+            }
+            else if (neutral)
+            {
+                back = combo.BackColor;
+                fore = disabled ? SystemColors.GrayText : combo.ForeColor;
+            }
+            else
+            {
+                back = e.BackColor;
+                fore = disabled ? SystemColors.GrayText : e.ForeColor;
+            }
+            using (var brush = new SolidBrush(back)) e.Graphics.FillRectangle(brush, e.Bounds);
+            string text = e.Index >= 0 && e.Index < combo.Items.Count ? combo.GetItemText(combo.Items[e.Index]) : combo.Text;
+            TextRenderer.DrawText(e.Graphics, text, combo.Font, e.Bounds, fore,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            if (!disabled && (e.State & DrawItemState.Focus) != 0 && (e.State & DrawItemState.NoFocusRect) == 0)
+                ControlPaint.DrawFocusRectangle(e.Graphics, e.Bounds, fore, back);
+        }
+
     }
 }

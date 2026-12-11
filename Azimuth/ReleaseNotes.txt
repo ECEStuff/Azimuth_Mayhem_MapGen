@@ -1,4 +1,33 @@
-﻿AZIMUTH 2.0.3
+﻿AZIMUTH 2.1.0
+=============
+
+FIXES AND TECHNICAL CHANGES
+---------------------------
+- Modernized the X3 installation, savegame, and Custom Music folder selectors using the native Windows Common Item Dialog, with a legacy WinForms fallback when unavailable.
+  - Open directly in the configured folder when it exists; retain the suggested X3 save location for new installations.
+  - No additional library or runtime dependency. Thanks to Fallout (EG / alexalsp) for suggesting dialog modernization.
+- Fixed residual light separators on dark-theme dropdown controls, including the Sector Editor.
+- Refined dark-theme sliders with symmetric thumb geometry and outlined tracks consistent with the native light-theme appearance.
+- Fixed light borders on dark-theme numeric controls and made the Custom Music folder path label blend with its container in both themes.
+- Redesigned the Sector Editor gate diagram with blue connected gates, gray absent gates, and a contrasting sector marker in both themes; preserved gate editing and High Contrast support.
+
+- Unified dark-theme selection accents, refined checkbox and radio glyphs, and improved selected text contrast.
+- Request native dark scrollbar styling where available, retaining native scrolling and restoring default styling in Light and High Contrast. Some Windows/Wine controls may retain system scrollbars.
+- Display the configured Fog intensity percentage beside the slider.
+- Standardized checked menu indicators in both themes and themed the indeterminate galaxy generation progress bar; native progress rendering is retained in High Contrast.
+- Use the same checkbox and radio-button glyph geometry in Light and Dark themes, with theme-specific colors and native High Contrast rendering.
+- Standardized dropdown chevrons and compact numeric up/down arrows across Light and Dark themes, including the configuration section selector; retained native High Contrast rendering.
+- Converted the C# project to SDK-style MSBuild and NuGet PackageReference, retaining .NET Framework 4.7.2, the existing dependency version, and portable output layout.
+- Modernized explicit confirmation, warning, and error dialogs using native Windows TaskDialog, with a WinForms message-box fallback; preserved localized text and safe default choices. System dialogs retain OS-controlled appearance.
+- Improved configuration reference dialogs with clear instruction headings, separate file paths, wider native layouts, and concise titles; retained safe defaults and complete fallback messages.
+- Audited all 69 former message-box call sites: standardized native notifications and confirmations, concise titles, appropriate icons, ownership, and wider structured layouts for complex messages; retained safe defaults and legacy fallback.
+
+- Improved first-paint stability when opening the configuration editor; apply the active theme before showing the window and paint dark toolbar backgrounds explicitly.
+- Use window-level double buffering for the dark configuration editor to coordinate painting across its child controls.
+- Use a single buffered paint pass for the collapsed face of non-editable dropdowns in both themes; in Light, compose the native face and shared chevron off-screen. Retain native input, popup lists, and High Contrast rendering.
+- Standardized configuration tab selection with a DPI-scaled accent underline in Light and Dark and unraised system-highlighted tabs in High Contrast; keep closed dropdowns neutral while retaining list selection and keyboard focus cues.
+
+AZIMUTH 2.0.3
 =============
 
 FIXES AND TECHNICAL CHANGES
@@ -29,7 +58,7 @@ FIXES AND TECHNICAL CHANGES
   - Refined dark-mode dropdown arrows and separators; themed radio buttons, checkboxes and sliders, including disabled states.
   - Preserved the pointed slider thumb shape, themed numeric spinner buttons, and removed persistent selection highlighting from the collapsed section filter in Dark mode.
 
-- Updated the Terran Memory and Ship/Weapon Editor icons for improved clarity and visual consistency across themes.
+- Updated the Map, Stats, Terran Memory, and Ship/Weapon Editor icons for improved clarity and visual consistency across themes.
 - Added a dedicated window icon for the Custom Music dialog.
 
 - Remember generation preferences (sliders, map options, start, expansion, stat modifier, faction spread, size, density, map type, and music) and race-relations visibility between sessions. Loading a galaxy does not overwrite these preferences.
@@ -37,6 +66,11 @@ FIXES AND TECHNICAL CHANGES
 
 - Added Russian Expanded configuration resources (9972 and 9973) with language-neutral default declarations. Bundled section-label fallback now prefers the selected resource language, then English.
 - Updated Russian UI translations and help; adjusted music-control spacing in the Sector Editor. Thanks to Fallout (EG / alexalsp) for translation and interface improvements.
+
+- Fixed toolbar overflow layout and rendering across themes, and widened Custom Music buttons to accommodate localized text.
+- Apply the active theme to the Sector Editor before opening it to avoid a brief Light appearance in Dark mode.
+- Kept generated XML language IDs consistent with resource filenames when switching UI languages.
+- Refined Russian interface translations and bundled configuration descriptions with feedback from Fallout (EG / alexalsp).
 
 Existing galaxies remain compatible. Galaxy generation and gameplay balance are unchanged.
 

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace Azimuth
 {
-    // Style the existing spin-button child, not the numeric edit or its input logic.
+    // Style the outer frame and existing spin-button child without changing the numeric edit or input logic.
     [ToolboxItem(false)]
     public class ThemeNumericUpDown : NumericUpDown
     {
@@ -15,6 +15,8 @@ namespace Azimuth
             get => palette;
             set { palette = value; Invalidate(true); }
         }
+
+        internal ThemePalette ArrowPalette => ThemeArrowPainter.ForControl(this, palette);
 
         public ThemeNumericUpDown()
         {
@@ -31,17 +33,34 @@ namespace Azimuth
             }
         }
 
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            // UpDownBase paints its own border in the client area, after its Paint event.
+            // Replace that outline only after the native rendering has finished.
+            DrawOuterBorder(e.Graphics, ClientRectangle, palette, BorderStyle);
+        }
+
+        internal static void DrawOuterBorder(Graphics g, Rectangle bounds, ThemePalette p, BorderStyle borderStyle)
+        {
+            if (p == null || p.HighContrast || borderStyle == BorderStyle.None ||
+                bounds.Width < 2 || bounds.Height < 2) return;
+            using (var pen = new Pen(p.Border))
+                g.DrawRectangle(pen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+        }
+
         private void RefreshSpinner(Control child)
         {
-            if (palette != null && !palette.HighContrast) child.Invalidate();
+            if (ArrowPalette != null) child.Invalidate();
         }
 
         private void PaintSpinner(object sender, PaintEventArgs e)
         {
-            if (palette == null || palette.HighContrast) return;
+            var p = ArrowPalette;
+            if (p == null) return;
             var child = (Control)sender;
             Point mouse = child.PointToClient(Cursor.Position);
-            DrawSpinner(e.Graphics, child.ClientRectangle, palette, Enabled && child.Enabled,
+            DrawSpinner(e.Graphics, child.ClientRectangle, p, Enabled && child.Enabled,
                 mouse, child.Capture && (Control.MouseButtons & MouseButtons.Left) != 0);
         }
 
@@ -63,15 +82,12 @@ namespace Azimuth
         private static void DrawButton(Graphics g, Rectangle rect, ThemePalette p, bool enabled, Point mouse, bool pressed, bool up)
         {
             bool hot = enabled && rect.Contains(mouse);
-            using (var fill = new SolidBrush(hot && pressed ? p.Selection : hot ? p.Input : p.Button))
+            bool down = hot && pressed;
+            bool light = ReferenceEquals(p, ThemePalette.LightChoices);
+            Color normal = light ? (enabled ? p.Input : SystemColors.Control) : p.Button;
+            using (var fill = new SolidBrush(down ? p.Selection : hot ? (light ? p.Button : p.Input) : normal))
                 g.FillRectangle(fill, rect);
-            int x = rect.Left + rect.Width / 2, y = rect.Top + rect.Height / 2;
-            int half = Math.Max(1, Math.Min((rect.Width - 2) / 2, (int)Math.Round(3 * g.DpiX / 96f)));
-            int depth = Math.Max(1, Math.Min((rect.Height - 2) / 2, (int)Math.Round(2 * g.DpiY / 96f)));
-            int direction = up ? -1 : 1;
-            using (var arrow = new SolidBrush(enabled ? p.Text : p.Muted))
-                g.FillPolygon(arrow, new[] { new Point(x - half, y - direction * depth),
-                    new Point(x + half, y - direction * depth), new Point(x, y + direction * depth) });
+            ThemeArrowPainter.DrawSpinArrow(g, rect, ThemeArrowPainter.GlyphColor(p, enabled, down), up);
         }
     }
 }
