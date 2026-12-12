@@ -10,6 +10,7 @@ Originally developed to support [Mayhem Expanded](https://github.com/ECEStuff/Ma
 
 - [Download Azimuth — GitHub Releases](https://github.com/ECEStuff/Azimuth_Mayhem_MapGen/releases)
 - [Official Mayhem Expanded & Azimuth Discord Server](https://discord.gg/7Z34mZWyMM)
+- [Discussion and support on the Egosoft forums](https://forum.egosoft.com/viewtopic.php?t=477612)
 
 Join our Discord community for technical support, bug reports,
 feature suggestions, development updates, and discussions.
