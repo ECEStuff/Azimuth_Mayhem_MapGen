@@ -6,6 +6,15 @@ Azimuth (formerly ZMap Expanded) is an independently maintained galaxy generator
 
 Originally developed to support [Mayhem Expanded](https://github.com/ECEStuff/Mayhem-Expanded), Azimuth builds upon ZMap's foundations with expanded functionality, improved editing tools, and compatibility enhancements for multiple Mayhem editions.
 
+## Downloads and Support
+
+- [Download Azimuth — GitHub Releases](https://github.com/ECEStuff/Azimuth_Mayhem_MapGen/releases)
+- [Official Mayhem Expanded & Azimuth Discord Server](https://discord.gg/7Z34mZWyMM)
+
+Join our Discord community for technical support, bug reports,
+feature suggestions, development updates, and discussions.
+Users of all supported Mayhem editions are welcome.
+
 ## Background
 
 The original Mayhem 3 galaxy generator was developed by Joubarbe and released with Mayhem 3 in 2020. Its source code was lost and was therefore unavailable for subsequent ZMap development.
