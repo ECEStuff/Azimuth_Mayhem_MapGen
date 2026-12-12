@@ -451,7 +451,6 @@ namespace Azimuth
 
         private void BuildTopology()
         {
-            lastmatchesadded.Clear();
             m_Galaxy.ClearAllGates();
 
             // 1. Create gates to every possible direct neighbor.
@@ -568,9 +567,6 @@ namespace Azimuth
 
                 globIDsToCombine.Add(curGlobId);
 
-                // Each glob, based on number of systems in it will have only so many gates we want running into or out if it.
-                ComputeMaxGatesForAllGlobs();
-
                 // Create an array of Matches where each represents:
                 // 1. Source System (in Glob)
                 // 2. Dest System (outside Glob on vertical or horizontal axis)
@@ -635,7 +631,6 @@ namespace Azimuth
 
                     src.AddGates(dst);
                     //Msg($"Connecting {src.x},{src.y} to {dst.x},{dst.y}");
-                    lastmatchesadded.Add(matches[matchIndex]);
 
                     matchIndex++;
                     srcGatesToCreate--;
@@ -644,25 +639,6 @@ namespace Azimuth
                 // Each pass through this loop connects only the globs that have systems within 5 squares of each other..  So each
                 // pass results in globs absorbing only nearby globs, creating larger ones until in the end there are only a few left to combine.
                 done = CombineSelectedGlobs(globIDsToCombine);
-            }
-        }
-
-        private Dictionary<int, int> MaxGates = new Dictionary<int, int>();     // GlobId, MaxGatesInGlob
-        private void ComputeMaxGatesForAllGlobs()
-        {
-            MaxGates.Clear();
-            foreach (List<X3Sector>glob in m_Globs)
-            {
-                MaxGates.Add(glob[0].GlobID, (int)Math.Sqrt(glob.Count));
-            }
-        }
-
-        private List<Match> lastmatchesadded = new List<Match>();
-        public void RemoveLastMatches()
-        {
-            foreach (Match match in lastmatchesadded)
-            {
-                match.Source.RemoveGates(match.Dest);
             }
         }
 

@@ -1,31 +1,27 @@
 ﻿AZIMUTH 2.1.0
 =============
 
-FIXES AND TECHNICAL CHANGES
----------------------------
-- Modernized the X3 installation, savegame, and Custom Music folder selectors using the native Windows Common Item Dialog, with a legacy WinForms fallback when unavailable.
-  - Open directly in the configured folder when it exists; retain the suggested X3 save location for new installations.
-  - No additional library or runtime dependency. Thanks to Fallout (EG / alexalsp) for suggesting dialog modernization.
-- Fixed residual light separators on dark-theme dropdown controls, including the Sector Editor.
-- Refined dark-theme sliders with symmetric thumb geometry and outlined tracks consistent with the native light-theme appearance.
-- Fixed light borders on dark-theme numeric controls and made the Custom Music folder path label blend with its container in both themes.
-- Redesigned the Sector Editor gate diagram with blue connected gates, gray absent gates, and a contrasting sector marker in both themes; preserved gate editing and High Contrast support.
+INTERFACE AND APPEARANCE
+------------------------
+- Refined Light and Dark themes for consistent checkboxes, radio buttons, menu checkmarks, dropdown arrows, numeric spinners, sliders, borders, and progress indicators. Improved selection colors and text contrast.
+- Improved rendering stability when opening the Configuration Editor and hovering over dropdowns. Closed dropdowns retain a neutral background after selection, with keyboard focus and list highlighting preserved.
+- Configuration Editor tabs now use an accent underline in Light and Dark modes. High Contrast uses system selection colors without raised tabs.
+- Updated the Sector Editor gate diagram: connected gates are blue, absent gates are gray, and the sector marker contrasts with its surroundings. Gate editing remains unchanged.
+- Display the selected fog intensity as a percentage beside its slider. Refined Custom Music controls and folder-path display.
+- Improved dark scrollbar styling where supported. Windows High Contrast takes priority; some Windows/Wine controls may retain system scrollbars.
 
-- Unified dark-theme selection accents, refined checkbox and radio glyphs, and improved selected text contrast.
-- Request native dark scrollbar styling where available, retaining native scrolling and restoring default styling in Light and High Contrast. Some Windows/Wine controls may retain system scrollbars.
-- Display the configured Fog intensity percentage beside the slider.
-- Standardized checked menu indicators in both themes and themed the indeterminate galaxy generation progress bar; native progress rendering is retained in High Contrast.
-- Use the same checkbox and radio-button glyph geometry in Light and Dark themes, with theme-specific colors and native High Contrast rendering.
-- Standardized dropdown chevrons and compact numeric up/down arrows across Light and Dark themes, including the configuration section selector; retained native High Contrast rendering.
-- Converted the C# project to SDK-style MSBuild and NuGet PackageReference, retaining .NET Framework 4.7.2, the existing dependency version, and portable output layout.
-- Modernized explicit confirmation, warning, and error dialogs using native Windows TaskDialog, with a WinForms message-box fallback; preserved localized text and safe default choices. System dialogs retain OS-controlled appearance.
-- Improved configuration reference dialogs with clear instruction headings, separate file paths, wider native layouts, and concise titles; retained safe defaults and complete fallback messages.
-- Audited all 69 former message-box call sites: standardized native notifications and confirmations, concise titles, appropriate icons, ownership, and wider structured layouts for complex messages; retained safe defaults and legacy fallback.
+DIALOGS AND LOCALIZATION
+------------------------
+- Modernized the game, savegame, and Custom Music folder selectors with the native Windows Common Item Dialog and a legacy WinForms fallback. Existing configured folders open directly when available.
+- Modernized all 69 former message-box call sites using native Windows TaskDialog with a legacy MessageBox fallback. Improved titles, icons, window ownership, and layouts for detailed messages, including configuration reference paths. Existing confirmation behavior and safe default choices are preserved.
+- Native system dialogs retain OS-controlled appearance and may differ from the application's theme.
+- Refined Russian translations, dialog punctuation, path formatting, and localized control spacing. Thanks to Fallout (EG / alexalsp) for localization, UI feedback, and the folder-dialog modernization suggestion.
 
-- Improved first-paint stability when opening the configuration editor; apply the active theme before showing the window and paint dark toolbar backgrounds explicitly.
-- Use window-level double buffering for the dark configuration editor to coordinate painting across its child controls.
-- Use a single buffered paint pass for the collapsed face of non-editable dropdowns in both themes; in Light, compose the native face and shared chevron off-screen. Retain native input, popup lists, and High Contrast rendering.
-- Standardized configuration tab selection with a DPI-scaled accent underline in Light and Dark and unraised system-highlighted tabs in High Contrast; keep closed dropdowns neutral while retaining list selection and keyboard focus cues.
+TECHNICAL CHANGES AND COMPATIBILITY
+-----------------------------------
+- Converted the C# project to SDK-style MSBuild and NuGet PackageReference to simplify maintenance. Retained .NET Framework 4.7.2, the existing dependency version, and the portable build layout. No new runtime dependency is required.
+- Removed obsolete internal code and unused generator bookkeeping without changing generation rules.
+- Existing galaxies remain compatible. Galaxy generation rules and gameplay balance are unchanged by this release. Windows 7 SP1 remains an intended compatibility target; native appearance features depend on OS support.
 
 AZIMUTH 2.0.3
 =============

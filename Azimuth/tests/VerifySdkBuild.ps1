@@ -59,7 +59,6 @@ $expectedResources = @(
     'Azimuth.FirstRun.resources'
     'Azimuth.Form1.resources'
     'Azimuth.Persist.resources'
-    'Azimuth.Properties.Resources.resources'
     'Azimuth.SectorEdit.resources'
     'Azimuth.WeaponsEditor.resources'
     'Azimuth.English.json'
@@ -69,7 +68,18 @@ foreach ($name in $expectedResources) {
     Assert-True ($actualResources -contains $name) "Missing embedded resource: $name"
 }
 Assert-True ($actualResources.Count -eq $expectedResources.Count) 'Unexpected embedded resource count.'
-Assert-True ($null -eq $assembly.GetType('X3_Mayhem_Galaxy_Generator.Tips', $false)) 'Previously excluded Tips.cs was compiled.'
+# Verify the RC2 cleanup, not just the expected resource count.
+$removedTypes = @(
+    'X3_Mayhem_Galaxy_Generator.Tips'
+    'Azimuth.X3MapPath'
+    'Azimuth.X3PathLocation'
+    'Azimuth.ERelationship'
+    'Azimuth.Properties.Resources'
+    'Azimuth.Properties.Settings'
+)
+foreach ($type in $removedTypes) {
+    Assert-True ($null -eq $assembly.GetType($type, $false)) "Removed type is still present: $type"
+}
 $testTypes = @($assembly.GetTypes() | Where-Object { $_.Name -in @('ThemeTests','GenerationTests','ConfigDefaultTests','NativeFolderDialogTests','OwnershipRulesTests','RandomizerTests','TerritoryPlannerTests','RandomizerTestLocalization') })
 Assert-True ($testTypes.Count -eq 0) 'Standalone tests were compiled into the application.'
 Assert-True ([Reflection.AssemblyName]::GetAssemblyName($dependency).Version.ToString() -eq '13.0.0.0') 'Unexpected Newtonsoft.Json assembly identity.'

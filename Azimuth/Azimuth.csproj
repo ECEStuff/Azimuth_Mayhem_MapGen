@@ -62,8 +62,8 @@
     <Reference Include="System.Configuration" />
   </ItemGroup>
   <ItemGroup>
-    <!-- SDK compile globs include application source automatically. Keep standalone test harnesses and the previously uncompiled Tips.cs out. -->
-    <Compile Remove="tests\**\*.cs;Tips.cs;.vs_backup\**\*.cs" />
+    <!-- SDK compile globs include application source automatically. Keep standalone test harnesses and backup source out. -->
+    <Compile Remove="tests\**\*.cs;.vs_backup\**\*.cs" />
     <EmbeddedResource Remove="tests\**\*.resx;.vs_backup\**\*.resx" />
     <Compile Update="ThemeComboBox.cs">
       <SubType>Component</SubType>
@@ -179,16 +179,6 @@
     <Compile Update="WeaponsEditor.Designer.cs">
       <DependentUpon>WeaponsEditor.cs</DependentUpon>
     </Compile>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <Compile Update="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <!-- Preserve designer associations and explicit manifest resource names. -->
@@ -218,11 +208,6 @@
     <EmbeddedResource Update="Persist.resx">
       <DependentUpon>Persist.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
     <EmbeddedResource Update="SectorEdit.resx">
       <DependentUpon>SectorEdit.cs</DependentUpon>
     </EmbeddedResource>
@@ -251,10 +236,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Properties\app.manifest" />
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
     <None Include="App.config" />
     <Content Include="ConfigDefaults\9972-L007.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

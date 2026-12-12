@@ -10,7 +10,6 @@ namespace Azimuth
     internal sealed class TerritoryPlanner
     {
         public const int RaceCount = 6;
-        public const int MinimumUnknownEnclaves = 4;
         public static int RequiredUnknownEnclaves(bool chaotic) { return chaotic ? 2 : 4; }
         public CancellationToken Cancellation { get; set; }
         public string LastFailure { get; private set; }

@@ -495,21 +495,6 @@ namespace Azimuth
             return FormatHighStat(val, X3Galaxy.Instance.GalaxyCreationSettings.HighResearchThreshold);
         }
 
-        /// <summary>
-        /// For the following XML, this would retrive "Family Whi"
-        /// <t id="1021103">Family Whi</t>
-        /// </summary>
-        /// <param name="src"></param>
-        /// <returns></returns>
-        public static string GetXMLValue(string src)
-        {
-            int start = src.IndexOf('>') + 1;
-            src = src.Substring(start);
-            int end = src.IndexOf('<');
-            src = src.Remove(end);
-            return src;
-        }
-
         public static string GetSetting(string settingName)
         {
             string value = ApplicationSettings.Current.Get(settingName);

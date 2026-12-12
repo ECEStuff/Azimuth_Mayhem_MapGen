@@ -30,8 +30,6 @@ namespace Azimuth
         private Random m_Rand = new Random();
         public GalaxySettings GalaxyCreationSettings = new GalaxySettings();
         public Dictionary<string, string> LocalizationDictionary = new Dictionary<string, string>();
-        public int MinimumSectorCount => GalaxyCreationSettings.MinimumCount;
-        public int MaximumSectorCount => Math.Min(MaxX * MaxY, GalaxyCreationSettings.MaximumCount);
         public bool HasUnsavedChanges;
         public bool HasUnsavedManualEdits;
 
@@ -428,26 +426,6 @@ namespace Azimuth
             return uninit.ElementAt(randindex);
         }
 
-        public X3Sector GetCornerUninitializedSector()
-        {
-            List<X3Sector> uninit = Sectors.FindAll(item => item.IsInitialized == false);
-            int y;
-
-            List<X3Sector> leftside = uninit.FindAll(item => item.x == uninit.Min(t => t.x));
-            List<X3Sector> rightside = uninit.FindAll(item => item.x == uninit.Max(t => t.x));
-            List<X3Sector> side = m_Rand.Next(0, 2) == 0 ? leftside : rightside;
-
-            if (m_Rand.Next(0, 2) == 0)
-            {
-                y = side.Min(item => item.y);
-            }
-            else
-            {
-                y = side.Max(item => item.y);
-            }
-            return side.Find(item => item.y == y);
-        }
-
         /// <summary>
         /// Determines if a sector's location is within a particular quadrant of the universe.  Used when generating map positions for races.
         /// </summary>
@@ -481,22 +459,6 @@ namespace Azimuth
         public X3Sector GetSectorAt(int x, int y)
         {
             return Sectors.Find(item => item.x == x && item.y == y);
-        }
-
-        public List<X3Sector> GetSectorsBetween(X3Sector source, X3Sector dest)
-        {
-            if (source.x == dest.x)
-            {
-                return Sectors.FindAll(sector => sector.y.Between(source.y, dest.y));
-            }
-            else if (source.y == dest.y)
-            {
-                return Sectors.FindAll(sector => sector.x.Between(source.x, dest.x));
-            }
-            else
-            {
-                throw new Exception(X3Utils.Ui("X3Galaxy.GetSectorsBetweenDoesNotWorkForDiagnonalSectors"));
-            }
         }
 
         public bool HasNonVoidSectorsBetween(X3Sector source, X3Sector dest)

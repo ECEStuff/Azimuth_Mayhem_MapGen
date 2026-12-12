@@ -31,7 +31,6 @@ namespace Azimuth
         public int gy;          // ""
         public int gtid;        // represents the DESTINATION gate direction.  So for an SubType=1 (south gate), the destination gate would be 0 (north)
 
-        public bool IsRemoved;      // temporary to see stuff..
         public bool IsSpecial;
 
         // Gate rotations.

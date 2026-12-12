@@ -89,7 +89,7 @@ namespace Azimuth
         public string GalaxyName;                   // ID 4
         public int[,] Relations = new int[6, 6]     // ID's 5-40
         { 
-            {0, 0, 0, 0, 0, 0},                     // Argon Relations.   See ERelationship above for values.
+            {0, 0, 0, 0, 0, 0},                     // Argon relations: -1 war, 0 dynamic, 1 alliance.
             {0, 0, 0, 0, 0, 0},                     // Boron
             {0, 0, 0, 0, 0, 0},                     // Split
             {0, 0, 0, 0, 0, 0},                     // Paranid
