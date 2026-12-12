@@ -10,6 +10,7 @@ Azimuth (ранее ZMap Expanded) - это независимо поддерж�
 
 - [Скачать Azimuth — релизы на GitHub](https://github.com/ECEStuff/Azimuth_Mayhem_MapGen/releases)
 - [Официальный Discord-сервер Mayhem Expanded и Azimuth](https://discord.gg/7Z34mZWyMM)
+- [Обсуждение и поддержка на форуме Egosoft](https://forum.egosoft.com/viewtopic.php?t=477612)
 
 Присоединяйтесь к нашему сообществу Discord для получения
 технической поддержки, сообщения об ошибках, обсуждения
